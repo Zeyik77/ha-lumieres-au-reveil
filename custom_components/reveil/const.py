@@ -3,7 +3,7 @@
 from homeassistant.const import Platform
 
 DOMAIN = "reveil"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SENSOR, Platform.SWITCH]
 
 CARD_FILE = "reveil-card.js"

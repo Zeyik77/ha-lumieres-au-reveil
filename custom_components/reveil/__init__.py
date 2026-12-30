@@ -11,7 +11,9 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN, PLATFORMS
+from .const import (
+    CONF_DAYLIGHT, CONF_END, CONF_LIGHTS, CONF_PERSONS, CONF_PRESENCE, CONF_START, DOMAIN, PLATFORMS,
+)
 from .frontend import async_remove_card, async_setup_card
 from .manager import WakeManager
 
@@ -32,10 +34,21 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def wake(call: ServiceCall) -> None:
         await manager().async_wake(call.data["person"])
 
+    async def configure(call: ServiceCall) -> None:
+        manager().configure(dict(call.data))
+
     async def test(call: ServiceCall) -> None:
         await manager().async_test()
 
     hass.services.async_register(DOMAIN, "wake", wake, vol.Schema({vol.Required("person"): cv.entity_id}))
+    hass.services.async_register(DOMAIN, "configure", configure, vol.Schema({
+        vol.Optional(CONF_LIGHTS): cv.entities_domain(["light", "switch"]),
+        vol.Optional(CONF_PERSONS): cv.entities_domain("person"),
+        vol.Optional(CONF_START): cv.time,
+        vol.Optional(CONF_END): cv.time,
+        vol.Optional(CONF_DAYLIGHT): cv.boolean,
+        vol.Optional(CONF_PRESENCE): cv.boolean,
+    }))
     hass.services.async_register(DOMAIN, "test", test, vol.Schema({}))
     return True
 
@@ -48,12 +61,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WakeConfigEntry) -> bool
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     manager.async_start()
     entry.async_on_unload(manager.async_stop)
-    entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
-
-
-async def _async_reload(hass: HomeAssistant, entry: WakeConfigEntry) -> None:
-    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: WakeConfigEntry) -> bool:

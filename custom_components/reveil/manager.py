@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import time
 from typing import Any
 
 from homeassistant.components.light import ATTR_BRIGHTNESS_PCT, ATTR_SUPPORTED_COLOR_MODES, brightness_supported
@@ -123,11 +124,23 @@ class WakeManager:
     def lights(self) -> list[dict[str, Any]]:
         states = ((e, self.hass.states.get(e)) for e in self.option(CONF_LIGHTS))
         return [{
-            "name": self.name(e), "on": bool(s and s.state == STATE_ON),
+            "id": e, "name": self.name(e), "on": bool(s and s.state == STATE_ON),
             "silent": not s or s.state == STATE_UNAVAILABLE,
         } for e, s in states]
 
     # --- commandes ----------------------------------------------------------------------------------------------
+
+    @callback
+    def configure(self, changes: dict[str, Any]) -> None:
+        """Réglages faits sur la carte, appliqués sans recharger l'intégration."""
+        changes = {k: v.isoformat() if isinstance(v, time) else v for k, v in changes.items()}
+        options = {**DEFAULTS, **self.entry.options, **changes}
+        if dt_util.parse_time(options[CONF_START]) == dt_util.parse_time(options[CONF_END]):
+            raise ServiceValidationError("Choisis deux heures différentes")
+        self.hass.config_entries.async_update_entry(self.entry, options=options)
+        self.async_stop()
+        self.async_start()
+        self._on_change()
 
     @callback
     def set_active(self, active: bool) -> None:
@@ -162,6 +175,8 @@ class WakeManager:
             return "heure"
         if self.done_on == self._today():
             return "deja"
+        if not self.option(CONF_LIGHTS):
+            return "vide"
         if self._away(person):
             return "absent"
         return "jour" if self.option(CONF_DAYLIGHT) and is_up(self.hass) else "allume"

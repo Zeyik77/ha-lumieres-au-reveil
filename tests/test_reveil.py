@@ -5,6 +5,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
+import voluptuous as vol
 import yaml
 from homeassistant.exceptions import ServiceValidationError
 from pytest_homeassistant_custom_component.common import (
@@ -207,20 +208,34 @@ async def test_try(ha, freezer):
     assert len(on(ha)) == 3
 
 
-async def test_flow(ha):
+async def test_install_then_configure(ha, freezer):
     flow = await ha.config_entries.flow.async_init(D, context={"source": "user"})
-    user = {"lights": [], "persons": [A], "start": "06:00:00", "end": "06:00:00", "skip_daylight": True, "skip_away": True}
-    flow = await ha.config_entries.flow.async_configure(flow["flow_id"], user)
-    assert flow["errors"] == {"lights": "no_lights", "end": "same_time"}
-    user["end"] = "09:30:00"
-    done = await ha.config_entries.flow.async_configure(flow["flow_id"], {**user, "lights": [LAMP]})
+    done = await ha.config_entries.flow.async_configure(flow["flow_id"], {})
     await ha.async_block_till_done()
-    assert done["type"] == "create_entry"
-    options = await ha.config_entries.options.async_init(done["result"].entry_id)
-    saved = await ha.config_entries.options.async_configure(options["flow_id"], {**user, "lights": [LAMP, PLUG]})
+    mock_lights(ha)
+    entry = done["result"]
+    assert attr(ha, "lights") == [] and [p["id"] for p in attr(ha, "people")] == [A, B]
+    assert (attr(ha, "start"), attr(ha, "end")) == ("05:00", "11:00")
+    await at(ha, freezer, 30, 6, 45)
+    await call(ha, "wake", A)
+    assert person(ha, 0)["result"] == "vide" and ha.states.get(S).state == "pret"
+    await call(ha, "configure", lights=[LAMP, PLUG], persons=[A], start="06:00", end="09:30", skip_daylight=False)
+    assert [x["id"] for x in attr(ha, "lights")] == [LAMP, PLUG] and len(attr(ha, "people")) == 1
+    assert (attr(ha, "start"), attr(ha, "end"), attr(ha, "skip_daylight"), attr(ha, "skip_away")) == ("06:00", "09:30", False, True)
+    ha.states.async_set(PLUG, "on", {"friendly_name": "Prise"})  # suivie sans rechargement
     await ha.async_block_till_done()
-    assert saved["type"] == "create_entry" and len(attr(ha, "lights")) == 2
-    assert await ha.config_entries.async_remove(done["result"].entry_id)
+    assert attr(ha, "lights")[1]["on"]
+    await call(ha, "wake", A)
+    assert on(ha) == [LAMP, PLUG]
+    for bad in ({"start": "09:30"}, {"end": "06:00"}):
+        with pytest.raises(ServiceValidationError):
+            await call(ha, "configure", **bad)
+    with pytest.raises(vol.Invalid):
+        await call(ha, "configure", lights=["cover.volet"])
+    assert await ha.config_entries.async_reload(entry.entry_id)
+    await ha.async_block_till_done()
+    assert attr(ha, "end") == "09:30" and len(attr(ha, "lights")) == 2
+    assert await ha.config_entries.async_remove(entry.entry_id)
 
 
 def test_files():

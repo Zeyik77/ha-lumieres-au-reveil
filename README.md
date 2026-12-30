@@ -10,8 +10,9 @@ Intégration avec carte incluse : quand le réveil d'un iPhone sonne, les lumiè
 
 1. Toucher le bouton, ou dans HACS : menu ⋮ → Dépôts personnalisés, coller `https://github.com/Zeyik77/ha-reveil`, type **Intégration**.
 2. Télécharger **Réveil**, puis redémarrer Home Assistant.
-3. Paramètres → Appareils et services → Ajouter une intégration → **Réveil**, puis choisir les lumières et les personnes.
+3. Paramètres → Appareils et services → Ajouter une intégration → **Réveil**, puis valider. Il n'y a rien à remplir.
 4. Sur un tableau de bord : Ajouter une carte → **Réveil**. Recharger la page si elle n'apparaît pas.
+5. Toucher la roue crantée de la carte pour choisir les lumières, les personnes, la plage horaire et les conditions.
 
 Installation manuelle : copier `custom_components/reveil` dans `/config/custom_components/`, redémarrer, puis reprendre à l'étape 3.
 
@@ -39,8 +40,9 @@ Pour vérifier : lancer l'automatisation à la main pendant la plage horaire, ou
 
 ## Fonctionnement
 
+- **Réglages** : ils sont tous sur la carte. Toute personne qui a accès au tableau de bord peut donc les changer.
 - **Intensité** : le curseur de la carte vaut pour toutes les lumières à intensité variable. Les autres s'allument simplement. Une lumière déjà allumée garde son réglage.
-- **Plage horaire** : un réveil compte de 5 h à 11 h par défaut. Les deux heures se changent dans les réglages ; en dehors, rien ne s'allume.
+- **Plage horaire** : un réveil compte de 5 h à 11 h par défaut. Les deux heures se changent derrière la roue crantée ; en dehors, rien ne s'allume.
 - **Le premier réveil allume tout** : ensuite, plus rien ne change jusqu'au lendemain (à minuit), même si les lumières ont été éteintes entre-temps.
 - **Déjà jour** : rien ne s'allume après le lever du soleil. En été, c'est souvent le cas.
 - **Absence** : d'après l'entité personne. Si sa présence est inconnue, elle est considérée comme présente.
@@ -54,9 +56,10 @@ Pour vérifier : lancer l'automatisation à la main pendant la plage horaire, ou
 | `switch.reveil_actif` | Éteint : les réveils n'allument rien |
 | `button.reveil_essayer` | Allume tout de suite les lumières choisies |
 | action `reveil.wake` | Le réveil de `person` sonne |
+| action `reveil.configure` | Change un ou plusieurs réglages : `lights`, `persons`, `start`, `end`, `skip_daylight`, `skip_away` |
 | action `reveil.test` | Allume tout de suite les lumières choisies |
 
-L'événement `reveil_evenement` part à chaque réveil (`person`, `result` : `allume`, `deja`, `jour`, `absent`, `pause` ou `heure`).
+L'événement `reveil_evenement` part à chaque réveil (`person`, `result` : `allume`, `deja`, `jour`, `absent`, `pause`, `vide` ou `heure`).
 
 ## Publier une nouvelle version
 

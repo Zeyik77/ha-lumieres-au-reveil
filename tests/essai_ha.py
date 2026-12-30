@@ -20,6 +20,7 @@ DOMAIN = "reveil"
 PORT = 8130
 LIGHTS = ["switch.lampe"]
 ACTIONS = [
+    ("configure", {"lights": LIGHTS, "start": "05:30", "end": "10:00"}),
     ("wake", {"person": "person.essai"}),
     ("test", {}),
 ]
@@ -91,7 +92,7 @@ def scenario(process):
 
     flow = api("POST", "/api/config/config_entries/flow", {"handler": DOMAIN})
     assert flow["type"] == "form", flow
-    done = api("POST", f"/api/config/config_entries/flow/{flow['flow_id']}", {**defaults(flow["data_schema"]), "lights": LIGHTS})
+    done = api("POST", f"/api/config/config_entries/flow/{flow['flow_id']}", defaults(flow["data_schema"]))
     assert done["type"] == "create_entry", done
 
     def entry():
@@ -108,11 +109,9 @@ def scenario(process):
         api("POST", f"/api/services/{DOMAIN}/{action}", data)
         assert main()["state"] not in ("unavailable", "unknown"), action
         print("Action", action)
-    options = api("POST", "/api/config/config_entries/options/flow", {"handler": entry()["entry_id"]})
-    assert options["type"] in ("form", "menu"), options
     card = next((ROOT / "custom_components" / DOMAIN / "frontend").glob("*.js"))
     assert api("GET", f"/{DOMAIN}/{card.name}") == card.read_bytes(), "carte non servie"
-    print("Options et carte")
+    print("Carte servie")
     api("POST", f"/api/config/config_entries/entry/{entry()['entry_id']}/reload", {})
     wait("rechargement", lambda: entry()["state"] == "loaded" and main(), 60)
     api("DELETE", f"/api/config/config_entries/entry/{entry()['entry_id']}")

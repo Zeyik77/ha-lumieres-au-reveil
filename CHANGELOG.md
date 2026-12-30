@@ -1,5 +1,10 @@
 # Versions
 
+## 1.1.0
+
+- Tous les réglages se font sur la carte, derrière la roue crantée : lumières, personnes, plage horaire et conditions.
+- Installation en un appui, sans formulaire. Les réglages de la version 1.0.0 sont conservés.
+
 ## 1.0.0
 
 Première version.

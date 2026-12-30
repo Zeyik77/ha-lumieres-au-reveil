@@ -5,4 +5,30 @@ wake:
       selector:
         entity:
           domain: person
+configure:
+  fields:
+    lights:
+      selector:
+        entity:
+          domain:
+            - light
+            - switch
+          multiple: true
+    persons:
+      selector:
+        entity:
+          domain: person
+          multiple: true
+    start:
+      selector:
+        time:
+    end:
+      selector:
+        time:
+    skip_daylight:
+      selector:
+        boolean:
+    skip_away:
+      selector:
+        boolean:
 test:

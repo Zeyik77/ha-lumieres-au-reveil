@@ -1,5 +1,5 @@
 /* Carte Réveil, servie par l'intégration reveil. */
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const DOMAIN = "reveil";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const de = (name) => (/^[aeiouyhàâéèêëîïôöùûü]/i.test(name) ? `d'${name}` : `de ${name}`);
@@ -19,6 +19,9 @@ const day = (iso) => {
 const line = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ALARM = line('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 6l3-2.5M20 6l-3-2.5"/>');
 const BULB = line('<path d="M9 17h6M10 20.5h4M12 3a6 6 0 0 0-3.5 10.9c.5.4.5 1 .5 3.1h6c0-2.1-.1-2.7.5-3.1A6 6 0 0 0 12 3z"/>');
+const CROSS = line('<path d="m7 7 10 10M17 7 7 17"/>');
+const PLUS = line('<path d="M12 5v14M5 12h14"/>');
+const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const COPY = line('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>');
 const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -57,6 +60,13 @@ dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px}d
 .link{min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}
 .halo{fill:none;stroke:var(--ink);stroke-opacity:.12}.far{stroke-opacity:.07}.track{fill:none;stroke:var(--pale);stroke-opacity:.45;stroke-width:4}.ray,.legs,.hand{fill:none;stroke:var(--pale);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.hand{stroke:#fff;stroke-width:2}.allume .hand{stroke:#1c1c1c}
 .face{fill:var(--tint);stroke:var(--pale);stroke-width:1.4}.pause .face{fill:color-mix(in srgb,var(--tint) 60%,transparent)}
+.set{display:grid;gap:8px}.set+.set{border-top:1px solid var(--line);padding-top:14px}.set h3{margin:0;font-size:15px;font-weight:600}
+.tog{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.tog span{flex:1;min-width:0;overflow-wrap:anywhere}.tog small{display:block;font-size:12px;color:var(--mut)}
+.tog input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:48px;height:28px;margin:0;border-radius:14px;background:color-mix(in srgb,var(--ink) 22%,transparent);cursor:pointer;transition:background .2s}.tog input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .2s}.tog input:checked{background:#3f7fe0}.tog input:checked::after{transform:translateX(20px)}
+.hours{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hours label{display:grid;gap:4px;font-size:13px;color:var(--mut);min-width:0}
+.field{-webkit-appearance:none;appearance:none;width:100%;min-width:0;min-height:48px;padding:8px 12px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:inherit;font-size:16px;color-scheme:light dark}
+.found{display:grid;max-height:280px;overflow-y:auto;overscroll-behavior:contain}.add{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;text-align:left}.add span{flex:1;min-width:0;overflow-wrap:anywhere}.add small{display:block;font-size:12px;color:var(--mut)}.add svg{width:22px;height:22px;flex:none;color:var(--mut)}
+button.chip{min-height:44px;padding:5px 10px 5px 14px}
 .dim{display:grid;gap:2px}.dim label{display:flex;justify-content:space-between;font-weight:600}.dim input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
 .dim input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--moon) var(--p),var(--soft) var(--p))}.dim input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0007}
 .dim input::-moz-range-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--moon) var(--p),var(--soft) var(--p))}.dim input::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0007}
@@ -75,6 +85,8 @@ class ReveilCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._tab = "reveil";
     this._html = {};
+    this._wait = {}; // réglages envoyés, pas encore confirmés par Home Assistant
+    this._query = "";
   }
 
   static getStubConfig() { return {}; }
@@ -95,8 +107,66 @@ class ReveilCard extends HTMLElement {
     this._bound = true;
     const root = this.shadowRoot;
     root.addEventListener("click", (e) => this._click(e));
-    root.addEventListener("input", (e) => this._slide(e.target));
-    root.addEventListener("change", (e) => this._drop(e.target));
+    root.addEventListener("input", (e) => {
+      if (e.target.id === "dim") this._slide(e.target);
+      else if (e.target.id === "query") { this._query = e.target.value; this._find(); }
+    });
+    root.addEventListener("change", (e) => {
+      const { id, dataset, checked } = e.target;
+      if (id === "dim") this._drop(e.target);
+      else if (dataset.person) this._set("persons", checked ? [...this._value("persons"), dataset.person] : this._value("persons").filter((p) => p !== dataset.person));
+      else if (dataset.flag) this._set(dataset.flag, checked);
+    });
+    // La roulette d'heure de l'iPhone se fermerait si la carte se redessinait : on envoie en la quittant.
+    root.addEventListener("focusin", (e) => { if (e.target.dataset.time) this._drag = true; });
+    root.addEventListener("focusout", (e) => {
+      const { time } = e.target.dataset;
+      if (!time) return;
+      this._drag = false;
+      this._html.body = null;
+      if (e.target.value && e.target.value !== this._value(time)) this._set(time, e.target.value);
+      else setTimeout(() => this._render(), 300);
+    });
+  }
+
+  _value(key) {
+    if (key in this._wait) return this._wait[key];
+    const a = this._state.attributes;
+    return key === "lights" ? a.lights.map((l) => l.id) : key === "persons" ? a.people.map((p) => p.id) : a[key];
+  }
+
+  // Affiche le choix tout de suite ; il est rendu à Home Assistant dès que celui-ci l'a repris.
+  async _set(key, value) {
+    this._wait[key] = value;
+    this._render();
+    const done = await this._call(DOMAIN, "configure", { [key]: value });
+    setTimeout(() => {
+      if (this._wait[key] !== value) return;
+      delete this._wait[key];
+      this._html.body = null;
+      this._render();
+    }, done ? 1000 : 0);
+  }
+
+  // Lumières à ajouter ; les prises et interrupteurs n'apparaissent qu'en cherchant.
+  _find() {
+    const box = this.shadowRoot.getElementById("found");
+    if (!box) return;
+    const { states, entities = {}, devices = {}, areas = {} } = this._hass;
+    const chosen = this._value("lights");
+    const own = entities[this._state.entity_id]?.device_id;
+    const words = fold(this._query).split(/\s+/).filter(Boolean);
+    const list = Object.values(states).filter((s) => {
+      const e = entities[s.entity_id];
+      return (s.entity_id.startsWith("light.") || (words.length && s.entity_id.startsWith("switch.") && s.entity_id !== "switch.reveil_actif"))
+        && !chosen.includes(s.entity_id) && !e?.hidden && !e?.entity_category && !(own && e?.device_id === own);
+    }).map((s) => {
+      const e = entities[s.entity_id];
+      return { id: s.entity_id, name: s.attributes.friendly_name || s.entity_id, area: areas[e?.area_id ?? devices[e?.device_id]?.area_id]?.name ?? "" };
+    }).filter((l) => words.every((w) => fold(`${l.name} ${l.area} ${l.id}`).includes(w)))
+      .sort((x, y) => x.area.localeCompare(y.area, "fr") || x.name.localeCompare(y.name, "fr"));
+    box.innerHTML = list.slice(0, 60).map((l) => `<button class="add" data-do="add" data-arg="${esc(l.id)}"><span>${esc(l.name)}<small>${esc(l.area || l.id)}</small></span>${PLUS}</button>`).join("")
+      || `<p class="note">${words.length ? "Rien trouvé." : "Aucune autre lumière. Cherche un nom pour voir aussi les prises et interrupteurs."}</p>`;
   }
 
   // Pendant le geste, seul l'affichage suit ; la valeur part quand le doigt se lève.
@@ -164,13 +234,12 @@ class ReveilCard extends HTMLElement {
     if (!b || b.disabled) return;
     const { do: act, arg } = b.dataset;
     if (act === "tab") this._tab = this._tab === arg ? "reveil" : arg;
+    else if (act === "pick") { this._pick = !this._pick; this._query = ""; }
+    else if (act === "add") { this._pick = true; return this._set("lights", [...this._value("lights"), arg]); }
+    else if (act === "remove") return this._set("lights", this._value("lights").filter((l) => l !== arg));
     else if (act === "all") this._all = !this._all;
     else if (act === "copy") return this._copy(arg);
-    else if (act === "settings") {
-      history.pushState(null, "", "/config/integrations/integration/reveil");
-      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
-      return;
-    } else if (act === "active") await this._call("switch", arg, { entity_id: this._entity("switch", "switch.reveil_actif") });
+    else if (act === "active") await this._call("switch", arg, { entity_id: this._entity("switch", "switch.reveil_actif") });
     else await this._call(DOMAIN, act);
     this._render();
   }
@@ -206,21 +275,29 @@ class ReveilCard extends HTMLElement {
       return this._put("body", this._people(a, stage) + this._dim(a) + this._controls(stage));
     }
     this._put("tabs", `<div class="tabs" role="tablist">${[["reveil", "Réveils"], ["iphone", "iPhone"]].map(([k, l]) => `<button role="tab" data-do="tab" data-arg="${k}" aria-selected="${this._tab === k}">${l}</button>`).join("")}<button role="tab" class="gear" data-do="tab" data-arg="reglages" aria-label="Réglages" aria-selected="${this._tab === "reglages"}">${GEAR}</button></div>`);
+    const top = root.getElementById("found")?.scrollTop;
     this._put("body", this._tab === "reveil" ? this._people(a, stage) + this._dim(a) + this._controls(stage) + this._lights(a) : this[`_${this._tab}`](a));
+    const found = root.getElementById("found");
+    if (found && !found.childElementCount) {
+      root.getElementById("query").value = this._query;
+      this._find();
+      found.scrollTop = top ?? 0;
+    }
   }
 
   _head(stage, a) {
     const text = (title, sub) => `<div class="big">${title}</div>${sub ? `<div class="sub">${sub}</div>` : ""}`;
     const n = a.lights.length;
     if (stage === "pause") return text("En pause", "Les réveils n'allument rien");
+    if (!n) return text("Aucune lumière choisie", "Touche la roue crantée");
     if (stage === "pret") return text("Prêt", `${n} lumière${n > 1 ? "s" : ""} à ${a.brightness} %, de ${hour(a.start)} à ${hour(a.end)}`);
     const by = a.people.find((p) => p.result === "allume" && day(p.at) === "aujourd'hui");
     return text("Lumières allumées", by ? `À ${clock(by.at)}, réveil ${esc(de(by.name))}` : "");
   }
 
   _people(a, stage) {
-    const results = { allume: "A allumé les lumières", deja: "Tout était déjà allumé", absent: "Rien allumé : hors de la maison", jour: "Rien allumé : il faisait déjà jour", pause: "Rien allumé : en pause", heure: "Rien allumé : hors de la plage horaire" };
-    return `<div class="people">${a.people.map((p) => `<div class="man${p.result === "allume" && stage !== "pause" ? "" : " no"}">${ALARM}<div><b>${esc(p.name)}</b><p>${p.at ? results[p.result] ?? "" : "L'iPhone n'a encore rien envoyé"}</p></div>${p.at ? `<span class="hour">${day(p.at) === "aujourd'hui" ? "" : `${day(p.at)}, `}${clock(p.at)}</span>` : ""}</div>`).join("")}</div>`;
+    const results = { allume: "A allumé les lumières", deja: "Tout était déjà allumé", absent: "Rien allumé : hors de la maison", jour: "Rien allumé : il faisait déjà jour", vide: "Rien allumé : aucune lumière choisie", pause: "Rien allumé : en pause", heure: "Rien allumé : hors de la plage horaire" };
+    return `<div class="people">${a.people.map((p) => `<div class="man${p.result === "allume" && stage !== "pause" ? "" : " no"}">${ALARM}<div><b>${esc(p.name)}</b><p>${p.at ? results[p.result] ?? "" : "L'iPhone n'a encore rien envoyé"}</p></div>${p.at ? `<span class="hour">${day(p.at) === "aujourd'hui" ? "" : `${day(p.at)}, `}${clock(p.at)}</span>` : ""}</div>`).join("") || '<p class="note">Choisis qui a un réveil dans les réglages.</p>'}</div>`;
   }
 
   _dim(a) {
@@ -248,16 +325,21 @@ class ReveilCard extends HTMLElement {
   }).join("")}</div>`.replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»");
   }
 
-  _reglages(a) {
-    const rows = [
-      ["Lumières", a.lights.length],
-      ["Intensité", `${a.brightness} %`],
-      ["Réveils pris en compte", `De ${hour(a.start)} à ${hour(a.end)}`],
-      ["S'il fait déjà jour", a.skip_daylight ? "N'allume pas" : "Allume"],
-      ["Si la personne est absente", a.skip_away ? "N'allume pas" : "Allume"],
-    ];
-    return `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-      ${this._hass.user?.is_admin === false ? "" : '<button class="link" data-do="settings">Ouvrir les réglages</button>'}`;
+  _reglages() {
+    const { states } = this._hass;
+    const name = (id) => states[id]?.attributes.friendly_name || id;
+    const lights = this._value("lights");
+    const persons = this._value("persons");
+    const everyone = [...new Set([...Object.keys(states).filter((id) => id.startsWith("person.")), ...persons])].sort((x, y) => name(x).localeCompare(name(y), "fr"));
+    const toggle = (data, on, label, sub = "") => `<label class="tog"><span>${label}${sub ? `<small>${sub}</small>` : ""}</span><input type="checkbox" role="switch" ${data}${on ? " checked" : ""}></label>`;
+    const time = (key, label) => `<label>${label}<input class="field" type="time" data-time="${key}" value="${this._value(key)}"></label>`;
+    return `<div class="set"><h3>Lumières à allumer</h3>
+      ${lights.length ? `<div class="chips">${lights.map((id) => `<button class="chip" data-do="remove" data-arg="${esc(id)}" aria-label="Retirer ${esc(name(id))}">${esc(name(id))}${CROSS}</button>`).join("")}</div>` : ""}
+      ${this._pick || !lights.length ? `<input class="field" id="query" type="search" placeholder="Chercher" aria-label="Chercher une lumière" autocomplete="off"><div class="found" id="found"></div>` : ""}
+      ${lights.length ? `<button class="ghost" data-do="pick">${this._pick ? "Terminé" : "Ajouter une lumière"}</button>` : ""}</div>
+      <div class="set"><h3>Qui a un réveil ?</h3>${everyone.map((id) => toggle(`data-person="${esc(id)}"`, persons.includes(id), esc(name(id)))).join("") || '<p class="note">Aucune personne dans Home Assistant.</p>'}</div>
+      <div class="set"><h3>Réveils pris en compte</h3><div class="hours">${time("start", "À partir de")}${time("end", "Jusqu'à")}</div></div>
+      <div class="set"><h3>Ne rien allumer</h3>${toggle('data-flag="skip_daylight"', this._value("skip_daylight"), "S'il fait déjà jour")}${toggle('data-flag="skip_away"', this._value("skip_away"), "Si la personne est absente")}</div>`;
   }
 }
 

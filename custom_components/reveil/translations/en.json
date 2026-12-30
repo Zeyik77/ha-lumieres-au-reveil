@@ -2,54 +2,12 @@
   "config": {
     "step": {
       "user": {
-        "title": "Your alarm",
-        "data": {
-          "lights": "Lights to turn on",
-          "persons": "Who has an alarm?",
-          "start": "Take alarms into account from",
-          "end": "Until",
-          "skip_daylight": "Skip when it is already light outside",
-          "skip_away": "Skip when the person is away"
-        },
-        "data_description": {
-          "persons": "The first alarm turns everything on, the second changes nothing.",
-          "end": "Outside this range, an alarm turns nothing on."
-        },
-        "description": "Lights turn on when the alarm rings. Set the brightness on the card, which also gives you the text to paste in each iPhone's Shortcuts app."
+        "title": "Alarm",
+        "description": "Nothing to fill in: submit, then add the “Réveil” card to a dashboard. All settings are behind its gear icon."
       }
-    },
-    "error": {
-      "no_lights": "Choose at least one light.",
-      "no_persons": "Choose at least one person.",
-      "same_time": "Choose two different times."
     },
     "abort": {
-      "single_instance_allowed": "Already installed.",
-      "no_person": "No person in Home Assistant. Add one first in Settings → People."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Settings",
-        "data": {
-          "lights": "Lights to turn on",
-          "persons": "Who has an alarm?",
-          "start": "Take alarms into account from",
-          "end": "Until",
-          "skip_daylight": "Skip when it is already light outside",
-          "skip_away": "Skip when the person is away"
-        },
-        "data_description": {
-          "persons": "The first alarm turns everything on, the second changes nothing.",
-          "end": "Outside this range, an alarm turns nothing on."
-        }
-      }
-    },
-    "error": {
-      "no_lights": "Choose at least one light.",
-      "no_persons": "Choose at least one person.",
-      "same_time": "Choose two different times."
+      "single_instance_allowed": "Already installed."
     }
   },
   "entity": {
@@ -93,6 +51,36 @@
     "test": {
       "name": "Try",
       "description": "Turns the chosen lights on right away, at the chosen brightness."
+    },
+    "configure": {
+      "name": "Configure",
+      "description": "Changes one or more settings. Used by the card.",
+      "fields": {
+        "lights": {
+          "name": "Lights to turn on",
+          "description": "Lights to turn on."
+        },
+        "persons": {
+          "name": "People who have an alarm",
+          "description": "People who have an alarm."
+        },
+        "start": {
+          "name": "Start of the time range",
+          "description": "Start of the time range."
+        },
+        "end": {
+          "name": "End of the time range",
+          "description": "End of the time range."
+        },
+        "skip_daylight": {
+          "name": "Skip when it is already light outside",
+          "description": "Skip when it is already light outside."
+        },
+        "skip_away": {
+          "name": "Skip when the person is away",
+          "description": "Skip when the person is away."
+        }
+      }
     }
   }
 }

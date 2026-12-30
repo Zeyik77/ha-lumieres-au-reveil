@@ -32,6 +32,9 @@
     "wake": {
       "service": "mdi:alarm"
     },
+    "configure": {
+      "service": "mdi:cog"
+    },
     "test": {
       "service": "mdi:lightbulb-on-outline"
     }
