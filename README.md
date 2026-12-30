@@ -1,4 +1,4 @@
-# Réveil pour Home Assistant
+# Lumières au réveil, pour Home Assistant
 
 Intégration avec carte incluse : quand le réveil d'un iPhone sonne, les lumières choisies s'allument, chacune à sa luminosité.
 
@@ -9,16 +9,16 @@ Intégration avec carte incluse : quand le réveil d'un iPhone sonne, les lumiè
 [![Ouvrir dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Zeyik77&repository=ha-reveil&category=integration)
 
 1. Toucher le bouton, ou dans HACS : menu ⋮ → Dépôts personnalisés, coller `https://github.com/Zeyik77/ha-reveil`, type **Intégration**.
-2. Télécharger **Réveil**, puis redémarrer Home Assistant.
-3. Paramètres → Appareils et services → Ajouter une intégration → **Réveil**, puis valider. Il n'y a rien à remplir.
-4. Sur un tableau de bord : Ajouter une carte → **Réveil**. Recharger la page si elle n'apparaît pas.
+2. Télécharger **Lumières au réveil**, puis redémarrer Home Assistant.
+3. Paramètres → Appareils et services → Ajouter une intégration → **Lumières au réveil**, puis valider. Il n'y a rien à remplir.
+4. Sur un tableau de bord : Ajouter une carte → **Lumières au réveil**. Recharger la page si elle n'apparaît pas.
 5. Toucher la roue crantée de la carte pour choisir les lumières, les personnes, la plage horaire et les conditions.
 
 Installation manuelle : copier `custom_components/reveil` dans `/config/custom_components/`, redémarrer, puis reprendre à l'étape 3.
 
 ```yaml
 type: custom:reveil-card
-compact: false   # true : sans onglets ni liste des lumières
+compact: false   # true : sans la liste des lumières
 ```
 
 ## Réglage sur chaque iPhone
@@ -28,7 +28,7 @@ C'est l'app **Raccourcis** qui prévient Home Assistant. Il faut l'application H
 1. Raccourcis → Automatisation → **+** → **Alarme**.
 2. Cocher **Sonne** (et décocher « Est arrêtée »), choisir **N'importe laquelle** ou une alarme précise, puis **Exécuter immédiatement**. Si « Sonne » n'est pas proposé, cocher **Est arrêtée** et **Est reportée**.
 3. Ajouter l'action Home Assistant **Perform action** et choisir `reveil.wake`.
-4. Coller dans **Action data** le texte donné à la fin des réglages de la carte :
+4. Coller dans **Action data** le texte donné par « Relier un iPhone », à la fin des réglages de la carte :
 
 ```json
 {"person":"person.thomas"}

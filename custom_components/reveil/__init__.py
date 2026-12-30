@@ -1,4 +1,4 @@
-"""Réveil : allume les lumières choisies quand le réveil d'un iPhone sonne."""
+"""Lumières au réveil : allume les lumières choisies quand le réveil d'un iPhone sonne."""
 
 from __future__ import annotations
 
@@ -12,7 +12,8 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 
 from .const import (
-    CONF_DAYLIGHT, CONF_END, CONF_LEVELS, CONF_LIGHTS, CONF_PERSONS, CONF_PRESENCE, CONF_START, DOMAIN, PLATFORMS,
+    CONF_DAYLIGHT, CONF_END, CONF_LEVELS, CONF_LIGHTS, CONF_PERSONS, CONF_PRESENCE, CONF_START, DOMAIN, NAME,
+    PLATFORMS,
 )
 from .frontend import async_remove_card, async_setup_card
 from .manager import WakeManager
@@ -28,7 +29,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     def manager() -> WakeManager:
         entries = hass.config_entries.async_loaded_entries(DOMAIN)
         if not entries:
-            raise ServiceValidationError("L'intégration Réveil n'est pas chargée")
+            raise ServiceValidationError("L'intégration Lumières au réveil n'est pas chargée")
         return entries[0].runtime_data
 
     async def wake(call: ServiceCall) -> None:
@@ -58,6 +59,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: WakeConfigEntry) -> bool
     manager = WakeManager(hass, entry)
     await manager.async_load()
     entry.runtime_data = manager
+    if entry.title == "Réveil":  # nom des versions 1.0 à 1.2
+        hass.config_entries.async_update_entry(entry, title=NAME)
     registry = er.async_get(hass)
     if old := registry.async_get_entity_id("number", DOMAIN, f"{entry.entry_id}_brightness"):
         registry.async_remove(old)  # réglage unique des versions 1.0 et 1.1

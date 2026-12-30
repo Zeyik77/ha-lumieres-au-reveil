@@ -1,9 +1,10 @@
-"""Constantes de l'intégration Réveil."""
+"""Constantes de l'intégration Lumières au réveil."""
 
 from homeassistant.const import Platform
 
-DOMAIN = "reveil"
-VERSION = "1.2.0"
+DOMAIN = "reveil"  # gardé malgré le changement de nom : les automatisations des iPhone appellent reveil.wake
+NAME = "Lumières au réveil"
+VERSION = "1.3.0"
 PLATFORMS = [Platform.BUTTON, Platform.SENSOR, Platform.SWITCH]
 
 CARD_FILE = "reveil-card.js"

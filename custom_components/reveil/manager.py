@@ -162,7 +162,7 @@ class WakeManager:
     async def async_wake(self, person: str) -> None:
         """Le réveil de cette personne sonne."""
         if person not in self.persons:
-            raise ServiceValidationError(f"{person} n'est pas dans les réglages de Réveil")
+            raise ServiceValidationError(f"{person} n'est pas activé dans les réglages de la carte")
         result = self._result(person)
         if result == "deja" and self._lit_today(person):
             return  # même réveil, arrêté ou reporté après avoir sonné

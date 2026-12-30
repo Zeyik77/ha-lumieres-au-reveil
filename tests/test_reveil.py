@@ -151,7 +151,7 @@ async def test_upgrade_from_1_1(ha, hass_storage, freezer):
     er.async_get(ha).async_get_or_create("number", D, f"{e.entry_id}_brightness", config_entry=e)
     assert await ha.config_entries.async_setup(e.entry_id)
     await ha.async_block_till_done()
-    assert [x["level"] for x in attr(ha, "lights")] == [45, 45, None]
+    assert [x["level"] for x in attr(ha, "lights")] == [45, 45, None] and e.title == "Lumières au réveil"
     assert er.async_get(ha).async_get_entity_id("number", D, f"{e.entry_id}_brightness") is None
 
 

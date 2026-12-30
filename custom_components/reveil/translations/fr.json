@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Réveil",
-        "description": "Rien à remplir ici : valide, puis ajoute la carte « Réveil » à un tableau de bord. Tous les réglages sont derrière sa roue crantée."
+        "title": "Lumières au réveil",
+        "description": "Rien à remplir ici : valide, puis ajoute la carte « Lumières au réveil » à un tableau de bord. Tous les réglages sont derrière sa roue crantée."
       }
     },
     "abort": {

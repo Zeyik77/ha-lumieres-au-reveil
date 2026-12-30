@@ -1,5 +1,12 @@
 # Versions
 
+## 1.3.0
+
+- L'intégration s'appelle maintenant « Lumières au réveil ». Les noms techniques ne changent pas (`reveil.wake`, `custom:reveil-card`, entités) : rien à refaire sur les iPhone ni sur le tableau de bord.
+- Réglages plus compacts, regroupés en quatre blocs, avec le mode d'emploi iPhone replié.
+- L'onglet « Réveils », resté seul, disparaît : la roue crantée est à côté des boutons.
+- Conditions formulées dans l'autre sens, sans changement de fonctionnement : « Allumer seulement s'il fait encore nuit, si la personne est à la maison ».
+
 ## 1.2.0
 
 - Une luminosité par lumière, dans la liste dépliante des lumières. Elle remplace le curseur commun et `number.reveil_intensite`, dont la valeur est reprise au départ.

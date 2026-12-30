@@ -19,7 +19,7 @@ class WakeEntity(Entity):
         self._attr_translation_key = key
         self._attr_unique_id = f"{manager.entry.entry_id}_{key}"
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, manager.entry.entry_id)}, name="Réveil",
+            identifiers={(DOMAIN, manager.entry.entry_id)}, name="Lumières au réveil",
             entry_type=DeviceEntryType.SERVICE, sw_version=VERSION,
         )
 

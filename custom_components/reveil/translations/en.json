@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Alarm",
-        "description": "Nothing to fill in: submit, then add the “Réveil” card to a dashboard. All settings are behind its gear icon."
+        "title": "Wake-up lights",
+        "description": "Nothing to fill in: submit, then add the “Lumières au réveil” card to a dashboard. All settings are behind its gear icon."
       }
     },
     "abort": {

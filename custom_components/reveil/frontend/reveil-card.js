@@ -1,5 +1,5 @@
-/* Carte Réveil, servie par l'intégration reveil. */
-const VERSION = "1.2.0";
+/* Carte Lumières au réveil, servie par l'intégration reveil. */
+const VERSION = "1.3.0";
 const DOMAIN = "reveil";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const de = (name) => (/^[aeiouyhàâéèêëîïôöùûü]/i.test(name) ? `d'${name}` : `de ${name}`);
@@ -19,6 +19,7 @@ const day = (iso) => {
 const line = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ALARM = line('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 6l3-2.5M20 6l-3-2.5"/>');
 const BULB = line('<path d="M9 17h6M10 20.5h4M12 3a6 6 0 0 0-3.5 10.9c.5.4.5 1 .5 3.1h6c0-2.1-.1-2.7.5-3.1A6 6 0 0 0 12 3z"/>');
+const BACK = line('<path d="m14 6-6 6 6 6"/>');
 const CROSS = line('<path d="m7 7 10 10M17 7 7 17"/>');
 const PLUS = line('<path d="M12 5v14M5 12h14"/>');
 const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -47,8 +48,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .hero svg{position:absolute;right:0;top:50%;width:120px;height:64px;margin-top:-32px;overflow:visible}.head{min-width:0}
 .big{font-size:18px;line-height:1.25;font-weight:600;overflow-wrap:break-word}.sub{font-size:13px;color:color-mix(in srgb,var(--ink) 80%,transparent);overflow-wrap:anywhere}
 .bar{height:4px;background:var(--tint);overflow:hidden}
-.tabs{display:flex;padding:0 8px;border-bottom:1px solid var(--line)}.tabs button{flex:1;min-height:44px;color:var(--mut);border-bottom:3px solid transparent}
-.tabs .gear{flex:0 0 52px;display:grid;place-items:center}.gear svg{width:22px;height:22px}.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--accent)}
+.gear svg{width:22px;height:22px}
 .body{padding:14px 16px 16px;display:grid;gap:14px}
 .cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;border-radius:14px;font-weight:600;font-size:16px;background:color-mix(in srgb,#2196f3 22%,transparent)}.cta svg{width:22px;height:22px}.cta.now{min-height:56px;background:#ff9800;color:#1c1c1c}
 .ghost{min-height:44px;padding:6px 14px;border-radius:12px;background:var(--soft)}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
@@ -60,13 +60,15 @@ dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px}d
 .link{min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}
 .halo{fill:none;stroke:var(--ink);stroke-opacity:.12}.far{stroke-opacity:.07}.track{fill:none;stroke:var(--pale);stroke-opacity:.45;stroke-width:4}.ray,.legs,.hand{fill:none;stroke:var(--pale);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.hand{stroke:#fff;stroke-width:2}.allume .hand{stroke:#1c1c1c}
 .face{fill:var(--tint);stroke:var(--pale);stroke-width:1.4}.pause .face{fill:color-mix(in srgb,var(--tint) 60%,transparent)}
-.set{display:grid;gap:8px}.set+.set{border-top:1px solid var(--line);padding-top:14px}.set h3{margin:0;font-size:15px;font-weight:600}
-.tog{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.tog span{flex:1;min-width:0;overflow-wrap:anywhere}.tog small{display:block;font-size:12px;color:var(--mut)}
-.tog input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:48px;height:28px;margin:0;border-radius:14px;background:color-mix(in srgb,var(--ink) 22%,transparent);cursor:pointer;transition:background .2s}.tog input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .2s}.tog input:checked{background:#3f7fe0}.tog input:checked::after{transform:translateX(20px)}
-.hours{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hours label{display:grid;gap:4px;font-size:13px;color:var(--mut);min-width:0}
-.field{-webkit-appearance:none;appearance:none;width:100%;min-width:0;min-height:48px;padding:8px 12px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:inherit;font-size:16px;color-scheme:light dark}
-.found{display:grid;max-height:280px;overflow-y:auto;overscroll-behavior:contain}.add{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;text-align:left}.add span{flex:1;min-width:0;overflow-wrap:anywhere}.add small{display:block;font-size:12px;color:var(--mut)}.add svg{width:22px;height:22px;flex:none;color:var(--mut)}
-button.chip{min-height:44px;padding:5px 10px 5px 14px}
+.top{display:flex;align-items:center;gap:4px;min-height:48px;padding:0 16px 0 6px;border-bottom:1px solid var(--line)}.top button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 6px;font-size:16px;font-weight:600}.top svg{width:22px;height:22px;color:var(--mut)}
+.acts{display:flex;gap:8px}.acts .ghost{flex:1}.acts .gear{flex:0 0 52px;padding:0;display:grid;place-items:center;color:var(--mut)}
+.set{display:grid;gap:6px}.set h3{margin:0 0 0 14px;font-size:13px;font-weight:500;color:var(--mut)}.set+.set{margin-top:4px}
+.box{border-radius:14px;background:var(--soft);overflow:hidden}.box>*{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;margin:0;padding:4px 14px;text-align:left;position:relative}.box>*+*::before{content:"";position:absolute;top:0;left:14px;right:0;height:1px;background:var(--line)}
+.box .t{flex:1;min-width:0;overflow-wrap:anywhere}.box>button>svg,.box .x svg{width:20px;height:20px;flex:none;color:var(--mut)}.box .x{display:grid;place-items:center;width:44px;height:44px;margin-right:-12px;flex:none}.box .plus{font-weight:600}.box .plus svg{color:var(--ink)}
+.tog{cursor:pointer}.tog input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:46px;height:28px;margin:0;border-radius:14px;background:color-mix(in srgb,var(--ink) 22%,transparent);cursor:pointer;transition:background .2s}.tog input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .2s}.tog input:checked{background:#3f7fe0}.tog input:checked::after{transform:translateX(18px)}
+.field{-webkit-appearance:none;appearance:none;min-width:0;border:0;border-radius:10px;background:var(--soft);color:var(--ink);font:inherit;font-size:16px;color-scheme:light dark}.field[type=time]{flex:0 0 auto;width:auto;min-width:76px;height:40px;padding:0 10px;text-align:center;font-variant-numeric:tabular-nums}.field[type=time]::-webkit-calendar-picker-indicator{display:none}.field[type=time]::-webkit-date-and-time-value{text-align:center}.field[type=search]{width:100%;height:44px;padding:0 12px}
+.box .found{display:block;padding:0 14px}.box .how{display:grid;gap:12px;padding:10px 14px 14px}.how ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13px;color:var(--mut)}.how ol b{color:var(--ink);font-weight:600}.how .copy{min-height:44px}
+.found{max-height:264px;overflow-y:auto;overscroll-behavior:contain}.add{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;text-align:left}.add span{flex:1;min-width:0;overflow-wrap:anywhere}.add small{display:block;font-size:12px;color:var(--mut)}.add svg{width:22px;height:22px;flex:none;color:var(--mut)}
 .lamps{display:grid;gap:10px}.lamp{display:grid;gap:0;margin:0}.lamp>span{display:flex;align-items:center;gap:8px}.lamp>span b{flex:1;min-width:0;font-weight:400;overflow-wrap:anywhere}.lamp svg{width:18px;height:18px;flex:none;color:var(--mut)}.lamp.on svg{color:var(--moon)}.lamp output{font-variant-numeric:tabular-nums;font-weight:600}.lamp small{font-size:13px;color:var(--mut)}
 .lamp input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
 .lamp input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--moon) var(--p),var(--soft) var(--p))}.lamp input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0007}
@@ -95,7 +97,7 @@ class ReveilCard extends HTMLElement {
   static getConfigForm() {
     return {
       schema: [{ name: "compact", selector: { boolean: {} } }],
-      computeLabel: () => "Version compacte (sans onglets ni liste des lumières)",
+      computeLabel: () => "Version compacte (sans la liste des lumières)",
     };
   }
 
@@ -241,7 +243,8 @@ class ReveilCard extends HTMLElement {
     const b = e.target.closest("[data-do]");
     if (!b || b.disabled) return;
     const { do: act, arg } = b.dataset;
-    if (act === "tab") this._tab = this._tab === arg ? "reveil" : arg;
+    if (act === "tab") { this._tab = arg; this._pick = this._help = false; }
+    else if (act === "help") this._help = !this._help;
     else if (act === "pick") { this._pick = !this._pick; this._query = ""; }
     else if (act === "add") { this._pick = true; return this._set("lights", [...this._value("lights"), arg]); }
     else if (act === "remove") return this._set("lights", this._value("lights").filter((l) => l !== arg));
@@ -268,9 +271,9 @@ class ReveilCard extends HTMLElement {
     const st = this._state;
     if (!st?.attributes.people) {
       this._put("scene", scene("pause"));
-      this._put("head", '<div class="big">Réveil</div>');
+      this._put("head", '<div class="big">Lumières au réveil</div>');
       this._put("bar", ""); this._put("tabs", "");
-      return this._put("body", `<p class="note">${st ? "L'intégration démarre…" : "Ajoute d'abord l'intégration « Réveil » dans Paramètres → Appareils et services."}</p>`);
+      return this._put("body", `<p class="note">${st ? "L'intégration démarre…" : "Ajoute d'abord l'intégration « Lumières au réveil » dans Paramètres → Appareils et services."}</p>`);
     }
     const a = st.attributes;
     const stage = st.state in TINTS ? st.state : "pret";
@@ -278,13 +281,10 @@ class ReveilCard extends HTMLElement {
     this._put("scene", scene(stage));
     this._put("head", this._head(stage, a));
     this._put("bar", `<div class="bar"></div>`);
-    if (this._config.compact) {
-      this._put("tabs", "");
-      return this._put("body", this._people(a, stage) + this._controls(stage));
-    }
-    this._put("tabs", `<div class="tabs" role="tablist">${[["reveil", "Réveils"]].map(([k, l]) => `<button role="tab" data-do="tab" data-arg="${k}" aria-selected="${this._tab === k}">${l}</button>`).join("")}<button role="tab" class="gear" data-do="tab" data-arg="reglages" aria-label="Réglages" aria-selected="${this._tab === "reglages"}">${GEAR}</button></div>`);
+    const settings = this._tab === "reglages";
+    this._put("tabs", settings ? `<div class="top"><button data-do="tab" data-arg="reveil" aria-label="Retour">${BACK}Réglages</button></div>` : "");
     const top = root.getElementById("found")?.scrollTop;
-    this._put("body", this._tab === "reveil" ? this._people(a, stage) + this._controls(stage) + this._lights(a) : this[`_${this._tab}`](a));
+    this._put("body", settings ? this._reglages() : this._people(a, stage) + this._controls(stage) + (this._config.compact ? "" : this._lights(a)));
     const found = root.getElementById("found");
     if (found && !found.childElementCount) {
       root.getElementById("query").value = this._query;
@@ -309,8 +309,8 @@ class ReveilCard extends HTMLElement {
   }
 
   _controls(stage) {
-    return `<div class="row"><button class="ghost" data-do="test">Essayer</button>${stage === "pause" ? '<button class="ghost" data-do="active" data-arg="turn_on">Reprendre</button>'
-      : '<button class="ghost" data-do="active" data-arg="turn_off">Mettre en pause</button>'}</div>`;
+    return `<div class="acts"><button class="ghost" data-do="test">Essayer</button>${stage === "pause" ? '<button class="ghost" data-do="active" data-arg="turn_on">Reprendre</button>'
+      : '<button class="ghost" data-do="active" data-arg="turn_off" aria-label="Mettre en pause">Pause</button>'}<button class="ghost gear" data-do="tab" data-arg="reglages" aria-label="Réglages">${GEAR}</button></div>`;
   }
 
   _lights(a) {
@@ -327,14 +327,15 @@ class ReveilCard extends HTMLElement {
     return `<div class="ops"><button class="sum${n ? " on" : ""}" data-do="all" aria-expanded="${!!this._all}">${BULB}<b>${n ? `${n} allumée${n > 1 ? "s" : ""} sur ${a.lights.length}` : total}</b>${CHEVRON}</button>${shown.length ? `<div class="lamps">${shown.map(lamp).join("")}</div>` : ""}</div>`;
   }
 
-  // Un texte à coller par personne, d'après les réglages affichés au-dessus.
+  // Mode d'emploi, replié : il ne sert qu'une fois par téléphone.
   _iphone(persons, name) {
     if (!persons.length) return "";
-    return `<div class="set"><h3>Sur chaque iPhone</h3><p class="note">App Raccourcis : une automatisation « Alarme », « Sonne », « Exécuter immédiatement ». Ajoute l'action Home Assistant « Perform action », choisis <b>reveil.wake</b>, puis colle ce texte dans « Action data ».</p>
-      ${persons.map((id) => {
-    const code = esc(JSON.stringify({ person: id }));
-    return `<button class="copy" data-do="copy" data-arg="${code}"><div><b>iPhone ${esc(de(name(id)))}</b><code>${code}</code></div>${COPY}</button>`;
-  }).join("")}</div>`.replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»");
+    const copies = persons.map((id) => {
+      const code = esc(JSON.stringify({ person: id }));
+      return `<button class="copy" data-do="copy" data-arg="${code}"><div><b>Copier le texte ${esc(de(name(id)))}</b><code>${code}</code></div>${COPY}</button>`;
+    }).join("");
+    const how = `<div class="how"><ol><li>App <b>Raccourcis</b>, Automatisation, nouvelle automatisation <b>Alarme</b>.</li><li>Coche <b>Sonne</b> et <b>Exécuter immédiatement</b>.</li><li>Ajoute l'action Home Assistant <b>Perform action</b> et choisis <b>reveil.wake</b>.</li><li>Colle le texte de la personne dans <b>Action data</b>.</li></ol>${copies}</div>`;
+    return `<div class="set"><h3>iPhone</h3><div class="box"><button data-do="help" aria-expanded="${!!this._help}"><span class="t">Relier un iPhone</span>${CHEVRON}</button>${this._help ? how : ""}</div></div>`;
   }
 
   _reglages() {
@@ -343,22 +344,23 @@ class ReveilCard extends HTMLElement {
     const lights = this._value("lights");
     const persons = this._value("persons");
     const everyone = [...new Set([...Object.keys(states).filter((id) => id.startsWith("person.") && !/mqtt/i.test(`${id} ${name(id)}`)), ...persons])].sort((x, y) => name(x).localeCompare(name(y), "fr"));
-    const toggle = (data, on, label, sub = "") => `<label class="tog"><span>${label}${sub ? `<small>${sub}</small>` : ""}</span><input type="checkbox" role="switch" ${data}${on ? " checked" : ""}></label>`;
-    const time = (key, label) => `<label>${label}<input class="field" type="time" data-time="${key}" value="${this._value(key)}"></label>`;
-    return `<div class="set"><h3>Lumières à allumer</h3>
-      ${lights.length ? `<div class="chips">${lights.map((id) => `<button class="chip" data-do="remove" data-arg="${esc(id)}" aria-label="Retirer ${esc(name(id))}">${esc(name(id))}${CROSS}</button>`).join("")}</div>` : ""}
-      ${this._pick || !lights.length ? `<input class="field" id="query" type="search" placeholder="Chercher" aria-label="Chercher une lumière" autocomplete="off"><div class="found" id="found"></div>` : ""}
-      ${lights.length ? `<button class="ghost" data-do="pick">${this._pick ? "Terminé" : "Ajouter une lumière"}</button>` : ""}</div>
-      <div class="set"><h3>Qui a un réveil ?</h3>${everyone.map((id) => toggle(`data-person="${esc(id)}"`, persons.includes(id), esc(name(id)))).join("") || '<p class="note">Aucune personne dans Home Assistant.</p>'}</div>
-      <div class="set"><h3>Réveils pris en compte</h3><div class="hours">${time("start", "À partir de")}${time("end", "Jusqu'à")}</div></div>
-      <div class="set"><h3>Ne rien allumer</h3>${toggle('data-flag="skip_daylight"', this._value("skip_daylight"), "S'il fait déjà jour")}${toggle('data-flag="skip_away"', this._value("skip_away"), "Si la personne est absente")}</div>
-      ${this._iphone(persons, name)}`;
+    const toggle = (data, on, label) => `<label class="tog"><span class="t">${label}</span><input type="checkbox" role="switch" ${data}${on ? " checked" : ""}></label>`;
+    const time = (key, label) => `<input class="field" type="time" aria-label="${label}" data-time="${key}" value="${this._value(key)}">`;
+    const section = (title, rows) => `<div class="set"><h3>${title}</h3><div class="box">${rows}</div></div>`;
+    const picking = this._pick || !lights.length;
+    return section("Lumières", lights.map((id) => `<div><span class="t">${esc(name(id))}</span><button class="x" data-do="remove" data-arg="${esc(id)}" aria-label="Retirer ${esc(name(id))}">${CROSS}</button></div>`).join("")
+        + (picking ? '<div><input class="field" id="query" type="search" placeholder="Chercher une lumière" aria-label="Chercher une lumière" autocomplete="off"></div><div class="found" id="found"></div>' : "")
+        + (lights.length ? `<button class="plus" data-do="pick">${picking ? "" : PLUS}<span class="t">${picking ? "Terminé" : "Ajouter une lumière"}</span></button>` : ""))
+      + section("Réveils", (everyone.map((id) => toggle(`data-person="${esc(id)}"`, persons.includes(id), esc(name(id)))).join("") || '<p class="note">Aucune personne dans Home Assistant.</p>')
+        + `<div><span class="t">Plage horaire</span>${time("start", "Début de la plage")}<span>à</span>${time("end", "Fin de la plage")}</div>`)
+      + section("Allumer seulement", toggle('data-flag="skip_daylight"', this._value("skip_daylight"), "S'il fait encore nuit") + toggle('data-flag="skip_away"', this._value("skip_away"), "Si la personne est à la maison"))
+      + this._iphone(persons, name);
   }
 }
 
 if (!customElements.get("reveil-card")) {
   customElements.define("reveil-card", ReveilCard);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: "reveil-card", name: "Réveil", description: "Allume les lumières quand le réveil de l'iPhone sonne", preview: true });
+  window.customCards.push({ type: "reveil-card", name: "Lumières au réveil", description: "Allume les lumières quand le réveil de l'iPhone sonne", preview: true });
   console.info(`reveil-card ${VERSION}`);
 }
