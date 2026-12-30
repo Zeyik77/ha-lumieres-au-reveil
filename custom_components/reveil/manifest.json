@@ -1,0 +1,22 @@
+{
+  "domain": "reveil",
+  "name": "Réveil",
+  "after_dependencies": [
+    "frontend",
+    "lovelace"
+  ],
+  "codeowners": [
+    "@Zeyik77"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http"
+  ],
+  "documentation": "https://github.com/Zeyik77/ha-reveil",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Zeyik77/ha-reveil/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

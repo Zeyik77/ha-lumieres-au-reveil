@@ -1,0 +1,8 @@
+wake:
+  fields:
+    person:
+      required: true
+      selector:
+        entity:
+          domain: person
+test:

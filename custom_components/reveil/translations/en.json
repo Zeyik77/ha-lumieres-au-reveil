@@ -1,0 +1,98 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Your alarm",
+        "data": {
+          "lights": "Lights to turn on",
+          "persons": "Who has an alarm?",
+          "start": "Take alarms into account from",
+          "end": "Until",
+          "skip_daylight": "Skip when it is already light outside",
+          "skip_away": "Skip when the person is away"
+        },
+        "data_description": {
+          "persons": "The first alarm turns everything on, the second changes nothing.",
+          "end": "Outside this range, an alarm turns nothing on."
+        },
+        "description": "Lights turn on when the alarm rings. Set the brightness on the card, which also gives you the text to paste in each iPhone's Shortcuts app."
+      }
+    },
+    "error": {
+      "no_lights": "Choose at least one light.",
+      "no_persons": "Choose at least one person.",
+      "same_time": "Choose two different times."
+    },
+    "abort": {
+      "single_instance_allowed": "Already installed.",
+      "no_person": "No person in Home Assistant. Add one first in Settings → People."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "lights": "Lights to turn on",
+          "persons": "Who has an alarm?",
+          "start": "Take alarms into account from",
+          "end": "Until",
+          "skip_daylight": "Skip when it is already light outside",
+          "skip_away": "Skip when the person is away"
+        },
+        "data_description": {
+          "persons": "The first alarm turns everything on, the second changes nothing.",
+          "end": "Outside this range, an alarm turns nothing on."
+        }
+      }
+    },
+    "error": {
+      "no_lights": "Choose at least one light.",
+      "no_persons": "Choose at least one person.",
+      "same_time": "Choose two different times."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stage": {
+        "name": "State",
+        "state": {
+          "pret": "Ready",
+          "allume": "On",
+          "pause": "Paused"
+        }
+      }
+    },
+    "switch": {
+      "active": {
+        "name": "Active"
+      }
+    },
+    "button": {
+      "test": {
+        "name": "Try"
+      }
+    },
+    "number": {
+      "brightness": {
+        "name": "Brightness"
+      }
+    }
+  },
+  "services": {
+    "wake": {
+      "name": "Alarm rings",
+      "description": "Turns the lights on. Call it from the iPhone when the alarm goes off.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Whose alarm it is."
+        }
+      }
+    },
+    "test": {
+      "name": "Try",
+      "description": "Turns the chosen lights on right away, at the chosen brightness."
+    }
+  }
+}

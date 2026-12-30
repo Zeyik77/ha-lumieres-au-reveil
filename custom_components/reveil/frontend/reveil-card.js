@@ -1,0 +1,269 @@
+/* Carte Réveil, servie par l'intégration reveil. */
+const VERSION = "1.0.0";
+const DOMAIN = "reveil";
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const de = (name) => (/^[aeiouyhàâéèêëîïôöùûü]/i.test(name) ? `d'${name}` : `de ${name}`);
+
+// Bleu prêt, jaune allumé, gris en pause.
+const TINTS = { pret: "#3f7fe0", allume: "#f2b632", pause: "#78909c" };
+
+const clock = (iso) => { const d = new Date(iso); return `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`; };
+const hour = (raw) => raw.replace(/^0/, "").replace(":", " h ").replace(/ 00$/, "");
+const day = (iso) => {
+  const d = new Date(iso); const t = new Date();
+  const n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+  return n === 0 ? "aujourd'hui" : n === -1 ? "hier" : d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" });
+};
+
+/* ---------- dessins ---------- */
+const line = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ALARM = line('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 6l3-2.5M20 6l-3-2.5"/>');
+const BULB = line('<path d="M9 17h6M10 20.5h4M12 3a6 6 0 0 0-3.5 10.9c.5.4.5 1 .5 3.1h6c0-2.1-.1-2.7.5-3.1A6 6 0 0 0 12 3z"/>');
+const COPY = line('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>');
+const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// Emblème de 120 x 64 : un réveil entouré de rayons quand les lumières sont allumées.
+const [CX, CY] = [73, 32];
+function scene(stage) {
+  const rays = Array.from({ length: 16 }, (_, i) => {
+    const a = i * Math.PI / 8;
+    return `M${(19 * Math.cos(a)).toFixed(2)} ${(19 * Math.sin(a)).toFixed(2)}L${(23.5 * Math.cos(a)).toFixed(2)} ${(23.5 * Math.sin(a)).toFixed(2)}`;
+  }).join("");
+  return `<g class="${stage}"><circle class="halo" cx="${CX}" cy="${CY}" r="30"/><circle class="halo far" cx="${CX}" cy="${CY}" r="41"/>
+  <g transform="translate(${CX} ${CY})">${stage === "allume" ? `<path class="ray" d="${rays}"/>` : '<circle class="track" r="21"/>'}
+  <path class="legs" d="M-6.5 8.5-9 11.5M6.5 8.5 9 11.5M-11.5-7-7.5-11M11.5-7 7.5-11"/><circle class="face" r="10"/>${stage === "pause" ? '<path class="hand" d="M-2.5-3.5v7M2.5-3.5v7"/>' : '<path class="hand" d="M0-5.5V0l3.8 2.5"/>'}</g></g>`;
+}
+
+const CSS = `
+:host{display:block;--moon:#f2b632;
+--line:var(--divider-color,#8883);--soft:color-mix(in srgb,var(--primary-text-color,#222) 7%,transparent);--ink:var(--primary-text-color,#222);--mut:var(--secondary-text-color,#666);--card:var(--card-background-color,#fff);--tint:#ff9800}
+*{box-sizing:border-box}ha-card{--accent:var(--tint);overflow:hidden;color:var(--ink);font-size:14px;line-height:1.4}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero{--pale:color-mix(in srgb,var(--tint) 62%,var(--ink));position:relative;display:flex;align-items:center;min-height:64px;padding:8px 112px 8px 16px;overflow:hidden;background:radial-gradient(circle at calc(100% - 47px) 50%,color-mix(in srgb,var(--tint) 50%,var(--card)),color-mix(in srgb,var(--tint) 15%,var(--card)) 75%)}
+.hero svg{position:absolute;right:0;top:50%;width:120px;height:64px;margin-top:-32px;overflow:visible}.head{min-width:0}
+.big{font-size:18px;line-height:1.25;font-weight:600;overflow-wrap:break-word}.sub{font-size:13px;color:color-mix(in srgb,var(--ink) 80%,transparent);overflow-wrap:anywhere}
+.bar{height:4px;background:var(--tint);overflow:hidden}
+.tabs{display:flex;padding:0 8px;border-bottom:1px solid var(--line)}.tabs button{flex:1;min-height:44px;color:var(--mut);border-bottom:3px solid transparent}
+.tabs .gear{flex:0 0 52px;display:grid;place-items:center}.gear svg{width:22px;height:22px}.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--accent)}
+.body{padding:14px 16px 16px;display:grid;gap:14px}
+.cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;border-radius:14px;font-weight:600;font-size:16px;background:color-mix(in srgb,#2196f3 22%,transparent)}.cta svg{width:22px;height:22px}.cta.now{min-height:56px;background:#ff9800;color:#1c1c1c}
+.ghost{min-height:44px;padding:6px 14px;border-radius:12px;background:var(--soft)}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.warn{border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--moon) 20%,transparent);display:grid;gap:10px}
+.sum{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left}.sum b{flex:1;font-weight:600}.sum>svg{width:22px;height:22px;flex:none;color:var(--mut)}.sum.on>svg:first-child{color:var(--accent)}[aria-expanded=true]>.chev{transform:rotate(180deg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;align-items:center;gap:6px;min-height:34px;padding:5px 12px 5px 8px;border-radius:999px;background:var(--soft);font-size:13px;overflow-wrap:anywhere}.chip svg{width:18px;height:18px;flex:none;color:var(--mut)}.chip.on{background:color-mix(in srgb,var(--moon) 24%,transparent);font-weight:600}.chip.on svg{color:var(--moon)}.chip.mute{border:1px dashed var(--mut);background:none}
+.ops{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:6px;margin-bottom:-6px}.note{color:var(--mut);font-size:13px;margin:0}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px}dt{color:var(--mut)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.link{min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.halo{fill:none;stroke:var(--ink);stroke-opacity:.12}.far{stroke-opacity:.07}.track{fill:none;stroke:var(--pale);stroke-opacity:.45;stroke-width:4}.ray,.legs,.hand{fill:none;stroke:var(--pale);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.hand{stroke:#fff;stroke-width:2}.allume .hand{stroke:#1c1c1c}
+.face{fill:var(--tint);stroke:var(--pale);stroke-width:1.4}.pause .face{fill:color-mix(in srgb,var(--tint) 60%,transparent)}
+.dim{display:grid;gap:2px}.dim label{display:flex;justify-content:space-between;font-weight:600}.dim input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+.dim input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--moon) var(--p),var(--soft) var(--p))}.dim input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0007}
+.dim input::-moz-range-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--moon) var(--p),var(--soft) var(--p))}.dim input::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0007}
+.people{display:grid;gap:4px}.man{display:flex;align-items:center;gap:12px;min-height:48px}.man>svg{width:22px;height:22px;flex:none;color:var(--accent)}.man.no>svg{color:var(--mut)}.man>div{flex:1;min-width:0}.man b{font-weight:600}.man p{margin:0;font-size:13px;color:var(--mut)}
+.man .hour{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.man.no .hour{font-size:14px;font-weight:400;color:var(--mut)}
+.steps{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}.steps h3{margin:0;font-size:15px;font-weight:600}.copy{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;border-radius:12px;background:var(--soft);text-align:left}
+.copy div{flex:1;min-width:0}.copy code{display:block;overflow-wrap:break-word!important;font-size:12px;color:var(--mut);overflow-wrap:anywhere}.copy svg{width:20px;height:20px;flex:none;color:var(--mut)}
+`;
+
+const TOOTH = "M10.6 2h2.8l.5 2.6 1.9.8 2.2-1.5 2 2-1.5 2.2.8 1.9 2.7.5v2.8l-2.7.5-.8 1.9 1.5 2.2-2 2-2.2-1.5-1.9.8-.5 2.8h-2.8l-.5-2.7-1.9-.8-2.2 1.5-2-2 1.5-2.2-.8-1.9L2 13.4v-2.8l2.7-.5.8-1.9L4 6l2-2 2.2 1.5 1.9-.8z";
+const GEAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${TOOTH}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;
+
+class ReveilCard extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._tab = "reveil";
+    this._html = {};
+  }
+
+  static getStubConfig() { return {}; }
+
+  static getConfigForm() {
+    return {
+      schema: [{ name: "compact", selector: { boolean: {} } }],
+      computeLabel: () => "Version compacte (sans onglets ni liste des lumières)",
+    };
+  }
+
+  setConfig(config) { this._config = config; this._html = {}; if (this._hass) this._render(); }
+  getCardSize() { return this._config?.compact ? 3 : 5; }
+  getGridOptions() { return { columns: 12, min_columns: 6 }; }
+
+  connectedCallback() {
+    if (this._bound) return;
+    this._bound = true;
+    const root = this.shadowRoot;
+    root.addEventListener("click", (e) => this._click(e));
+    root.addEventListener("input", (e) => this._slide(e.target));
+    root.addEventListener("change", (e) => this._drop(e.target));
+  }
+
+  // Pendant le geste, seul l'affichage suit ; la valeur part quand le doigt se lève.
+  _slide(input) {
+    this._drag = true;
+    input.style.setProperty("--p", `${(input.value - 5) / 0.95}%`);
+    this.shadowRoot.getElementById("pct").textContent = `${input.value} %`;
+  }
+
+  async _drop(input) {
+    await this._call("number", "set_value", { entity_id: this._entity("number", "number.reveil_intensite"), value: Number(input.value) });
+    this._drag = false;
+    this._html.body = null;
+    this._render();
+  }
+
+  set hass(hass) {
+    const before = this._state;
+    this._hass = hass;
+    const known = hass.states["sensor.reveil_etat"];
+    this._state = known?.attributes.integration === DOMAIN ? known
+      : Object.values(hass.states).find((s) => s.entity_id.startsWith("sensor.") && s.attributes.integration === DOMAIN);
+    if (before !== this._state || !this._html.head) this._render();
+  }
+
+  _toast(message) { this.dispatchEvent(new CustomEvent("hass-notification", { bubbles: true, composed: true, detail: { message } })); }
+
+  async _call(domain, service, data = {}) {
+    try {
+      await this._hass.callService(domain, service, data, undefined, false); // l'erreur est affichée ici
+      return true;
+    } catch (err) {
+      this._toast((err?.message || "Action refusée").replace(/^Validation error: /, ""));
+      return false;
+    }
+  }
+
+  // navigator.clipboard n'existe pas quand HA est ouvert en http.
+  async _copy(text) {
+    let done = false;
+    try { await navigator.clipboard.writeText(text); done = true; } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.readOnly = true;
+      area.style.cssText = "position:fixed;top:0;opacity:0;font-size:16px";
+      document.body.append(area);
+      area.select();
+      area.setSelectionRange(0, text.length);
+      done = document.execCommand("copy");
+      area.remove();
+    }
+    this._toast(done ? "Texte copié" : "Copie impossible : sélectionne le texte à la main");
+  }
+
+  // Une entité peut avoir été renommée : on la retrouve par son appareil.
+  _entity(domain, known) {
+    if (this._hass.states[known]) return known;
+    const all = this._hass.entities ?? {};
+    const device = all[this._state.entity_id]?.device_id;
+    return Object.values(all).find((e) => device && e.device_id === device && e.entity_id.startsWith(`${domain}.`))?.entity_id ?? known;
+  }
+
+  async _click(e) {
+    const b = e.target.closest("[data-do]");
+    if (!b || b.disabled) return;
+    const { do: act, arg } = b.dataset;
+    if (act === "tab") this._tab = this._tab === arg ? "reveil" : arg;
+    else if (act === "all") this._all = !this._all;
+    else if (act === "copy") return this._copy(arg);
+    else if (act === "settings") {
+      history.pushState(null, "", "/config/integrations/integration/reveil");
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+      return;
+    } else if (act === "active") await this._call("switch", arg, { entity_id: this._entity("switch", "switch.reveil_actif") });
+    else await this._call(DOMAIN, act);
+    this._render();
+  }
+
+  _put(id, html) {
+    if (this._html[id] === html) return;
+    this._html[id] = html;
+    this.shadowRoot.getElementById(id).innerHTML = html;
+  }
+
+  _render() {
+    if (!this._config || !this._hass || this._drag) return;
+    const root = this.shadowRoot;
+    if (!root.getElementById("body")) {
+      root.innerHTML = `<style>${CSS}</style><ha-card><div class="hero"><div class="head" id="head" role="status"></div><svg viewBox="0 0 120 64" aria-hidden="true" id="scene"></svg></div><div id="bar"></div><div id="tabs"></div><div class="body" id="body"></div></ha-card>`;
+      this._html = {};
+    }
+    const st = this._state;
+    if (!st?.attributes.people) {
+      this._put("scene", scene("pause"));
+      this._put("head", '<div class="big">Réveil</div>');
+      this._put("bar", ""); this._put("tabs", "");
+      return this._put("body", `<p class="note">${st ? "L'intégration démarre…" : "Ajoute d'abord l'intégration « Réveil » dans Paramètres → Appareils et services."}</p>`);
+    }
+    const a = st.attributes;
+    const stage = st.state in TINTS ? st.state : "pret";
+    root.querySelector("ha-card").style.setProperty("--tint", TINTS[stage]);
+    this._put("scene", scene(stage));
+    this._put("head", this._head(stage, a));
+    this._put("bar", `<div class="bar"></div>`);
+    if (this._config.compact) {
+      this._put("tabs", "");
+      return this._put("body", this._people(a, stage) + this._dim(a) + this._controls(stage));
+    }
+    this._put("tabs", `<div class="tabs" role="tablist">${[["reveil", "Réveils"], ["iphone", "iPhone"]].map(([k, l]) => `<button role="tab" data-do="tab" data-arg="${k}" aria-selected="${this._tab === k}">${l}</button>`).join("")}<button role="tab" class="gear" data-do="tab" data-arg="reglages" aria-label="Réglages" aria-selected="${this._tab === "reglages"}">${GEAR}</button></div>`);
+    this._put("body", this._tab === "reveil" ? this._people(a, stage) + this._dim(a) + this._controls(stage) + this._lights(a) : this[`_${this._tab}`](a));
+  }
+
+  _head(stage, a) {
+    const text = (title, sub) => `<div class="big">${title}</div>${sub ? `<div class="sub">${sub}</div>` : ""}`;
+    const n = a.lights.length;
+    if (stage === "pause") return text("En pause", "Les réveils n'allument rien");
+    if (stage === "pret") return text("Prêt", `${n} lumière${n > 1 ? "s" : ""} à ${a.brightness} %, de ${hour(a.start)} à ${hour(a.end)}`);
+    const by = a.people.find((p) => p.result === "allume" && day(p.at) === "aujourd'hui");
+    return text("Lumières allumées", by ? `À ${clock(by.at)}, réveil ${esc(de(by.name))}` : "");
+  }
+
+  _people(a, stage) {
+    const results = { allume: "A allumé les lumières", deja: "Tout était déjà allumé", absent: "Rien allumé : hors de la maison", jour: "Rien allumé : il faisait déjà jour", pause: "Rien allumé : en pause", heure: "Rien allumé : hors de la plage horaire" };
+    return `<div class="people">${a.people.map((p) => `<div class="man${p.result === "allume" && stage !== "pause" ? "" : " no"}">${ALARM}<div><b>${esc(p.name)}</b><p>${p.at ? results[p.result] ?? "" : "L'iPhone n'a encore rien envoyé"}</p></div>${p.at ? `<span class="hour">${day(p.at) === "aujourd'hui" ? "" : `${day(p.at)}, `}${clock(p.at)}</span>` : ""}</div>`).join("")}</div>`;
+  }
+
+  _dim(a) {
+    return `<div class="dim"><label for="dim"><span>Intensité</span><span id="pct">${a.brightness} %</span></label><input id="dim" type="range" min="5" max="100" step="5" value="${a.brightness}" style="--p:${(a.brightness - 5) / 0.95}%"></div>`;
+  }
+
+  _controls(stage) {
+    return `<div class="row"><button class="ghost" data-do="test">Essayer</button>${stage === "pause" ? '<button class="ghost" data-do="active" data-arg="turn_on">Reprendre</button>'
+      : '<button class="ghost" data-do="active" data-arg="turn_off">Mettre en pause</button>'}</div>`;
+  }
+
+  _lights(a) {
+    const n = a.lights.filter((l) => l.on).length;
+    const total = `${a.lights.length} lumière${a.lights.length > 1 ? "s" : ""}`;
+    const chip = (l) => `<span class="chip${l.on ? " on" : l.silent ? " mute" : ""}">${BULB}${esc(l.name)}${l.silent ? " : ne répond pas" : ""}</span>`;
+    const shown = this._all ? a.lights : a.lights.filter((l) => l.silent);
+    return `<div class="ops"><button class="sum${n ? " on" : ""}" data-do="all" aria-expanded="${!!this._all}">${BULB}<b>${n ? `${n} allumée${n > 1 ? "s" : ""} sur ${a.lights.length}` : total}</b>${CHEVRON}</button>${shown.length ? `<div class="chips">${shown.map(chip).join("")}</div>` : ""}</div>`;
+  }
+
+  _iphone(a) {
+    return `<p class="note">Sur chaque iPhone, app Raccourcis : une automatisation « Alarme », « Sonne », « Exécuter immédiatement ». Ajoute l'action Home Assistant « Perform action », choisis <b>reveil.wake</b>, puis colle ce texte dans « Action data ».</p>
+      <div class="people">${a.people.map((p) => {
+    const code = esc(JSON.stringify({ person: p.id }));
+    return `<button class="copy" data-do="copy" data-arg="${code}"><div><b>iPhone ${esc(de(p.name))}</b><code>${code}</code></div>${COPY}</button>`;
+  }).join("")}</div>`.replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»");
+  }
+
+  _reglages(a) {
+    const rows = [
+      ["Lumières", a.lights.length],
+      ["Intensité", `${a.brightness} %`],
+      ["Réveils pris en compte", `De ${hour(a.start)} à ${hour(a.end)}`],
+      ["S'il fait déjà jour", a.skip_daylight ? "N'allume pas" : "Allume"],
+      ["Si la personne est absente", a.skip_away ? "N'allume pas" : "Allume"],
+    ];
+    return `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+      ${this._hass.user?.is_admin === false ? "" : '<button class="link" data-do="settings">Ouvrir les réglages</button>'}`;
+  }
+}
+
+if (!customElements.get("reveil-card")) {
+  customElements.define("reveil-card", ReveilCard);
+  window.customCards = window.customCards || [];
+  window.customCards.push({ type: "reveil-card", name: "Réveil", description: "Allume les lumières quand le réveil de l'iPhone sonne", preview: true });
+  console.info(`reveil-card ${VERSION}`);
+}

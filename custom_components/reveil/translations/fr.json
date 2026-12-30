@@ -1,0 +1,98 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ton réveil",
+        "data": {
+          "lights": "Lumières à allumer",
+          "persons": "Qui a un réveil ?",
+          "start": "Prendre en compte les réveils à partir de",
+          "end": "Jusqu'à",
+          "skip_daylight": "Ne pas allumer s'il fait déjà jour",
+          "skip_away": "Ne pas allumer si la personne est absente"
+        },
+        "data_description": {
+          "persons": "Le premier réveil allume tout, le second ne change rien.",
+          "end": "En dehors de cette plage, un réveil n'allume rien."
+        },
+        "description": "Les lumières s'allument quand le réveil sonne. L'intensité se règle ensuite sur la carte, qui donne aussi le texte à coller dans l'app Raccourcis de chaque iPhone."
+      }
+    },
+    "error": {
+      "no_lights": "Choisis au moins une lumière.",
+      "no_persons": "Choisis au moins une personne.",
+      "same_time": "Choisis deux heures différentes."
+    },
+    "abort": {
+      "single_instance_allowed": "Déjà installée.",
+      "no_person": "Aucune personne dans Home Assistant. Ajoute-la d'abord dans Paramètres → Personnes."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Réglages",
+        "data": {
+          "lights": "Lumières à allumer",
+          "persons": "Qui a un réveil ?",
+          "start": "Prendre en compte les réveils à partir de",
+          "end": "Jusqu'à",
+          "skip_daylight": "Ne pas allumer s'il fait déjà jour",
+          "skip_away": "Ne pas allumer si la personne est absente"
+        },
+        "data_description": {
+          "persons": "Le premier réveil allume tout, le second ne change rien.",
+          "end": "En dehors de cette plage, un réveil n'allume rien."
+        }
+      }
+    },
+    "error": {
+      "no_lights": "Choisis au moins une lumière.",
+      "no_persons": "Choisis au moins une personne.",
+      "same_time": "Choisis deux heures différentes."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stage": {
+        "name": "État",
+        "state": {
+          "pret": "Prêt",
+          "allume": "Allumé",
+          "pause": "En pause"
+        }
+      }
+    },
+    "switch": {
+      "active": {
+        "name": "Actif"
+      }
+    },
+    "button": {
+      "test": {
+        "name": "Essayer"
+      }
+    },
+    "number": {
+      "brightness": {
+        "name": "Intensité"
+      }
+    }
+  },
+  "services": {
+    "wake": {
+      "name": "Le réveil sonne",
+      "description": "Allume les lumières. À appeler depuis l'iPhone quand le réveil sonne.",
+      "fields": {
+        "person": {
+          "name": "Personne",
+          "description": "À qui est ce réveil."
+        }
+      }
+    },
+    "test": {
+      "name": "Essayer",
+      "description": "Allume tout de suite les lumières choisies, à l'intensité réglée."
+    }
+  }
+}

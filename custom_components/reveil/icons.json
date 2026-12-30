@@ -1,0 +1,39 @@
+{
+  "entity": {
+    "sensor": {
+      "stage": {
+        "default": "mdi:alarm",
+        "state": {
+          "allume": "mdi:lightbulb-on",
+          "pause": "mdi:sleep"
+        }
+      }
+    },
+    "switch": {
+      "active": {
+        "default": "mdi:alarm-check",
+        "state": {
+          "off": "mdi:alarm-off"
+        }
+      }
+    },
+    "button": {
+      "test": {
+        "default": "mdi:lightbulb-on-outline"
+      }
+    },
+    "number": {
+      "brightness": {
+        "default": "mdi:brightness-6"
+      }
+    }
+  },
+  "services": {
+    "wake": {
+      "service": "mdi:alarm"
+    },
+    "test": {
+      "service": "mdi:lightbulb-on-outline"
+    }
+  }
+}

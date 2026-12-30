@@ -1,0 +1,68 @@
+# Réveil pour Home Assistant
+
+Intégration avec carte incluse : quand le réveil d'un iPhone sonne, les lumières choisies s'allument à l'intensité voulue.
+
+![Prêt, lumières allumées et réglage des iPhone](images/apercu.png)
+
+## Installation avec HACS
+
+[![Ouvrir dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Zeyik77&repository=ha-reveil&category=integration)
+
+1. Toucher le bouton, ou dans HACS : menu ⋮ → Dépôts personnalisés, coller `https://github.com/Zeyik77/ha-reveil`, type **Intégration**.
+2. Télécharger **Réveil**, puis redémarrer Home Assistant.
+3. Paramètres → Appareils et services → Ajouter une intégration → **Réveil**, puis choisir les lumières et les personnes.
+4. Sur un tableau de bord : Ajouter une carte → **Réveil**. Recharger la page si elle n'apparaît pas.
+
+Installation manuelle : copier `custom_components/reveil` dans `/config/custom_components/`, redémarrer, puis reprendre à l'étape 3.
+
+```yaml
+type: custom:reveil-card
+compact: false   # true : sans onglets ni liste des lumières
+```
+
+## Réglage sur chaque iPhone
+
+C'est l'app **Raccourcis** qui prévient Home Assistant. Il faut l'application Home Assistant connectée sur chaque iPhone. Le nom exact des menus peut changer un peu selon la version d'iOS.
+
+1. Raccourcis → Automatisation → **+** → **Alarme**.
+2. Cocher **Sonne** (et décocher « Est arrêtée »), choisir **N'importe laquelle** ou une alarme précise, puis **Exécuter immédiatement**. Si « Sonne » n'est pas proposé, cocher **Est arrêtée** et **Est reportée**.
+3. Ajouter l'action Home Assistant **Perform action** et choisir `reveil.wake`.
+4. Coller dans **Action data** le texte donné par l'onglet **iPhone** de la carte :
+
+```json
+{"person":"person.thomas"}
+```
+
+Pour le réveil du programme Sommeil d'Apple, s'il n'est pas dans la liste des alarmes, utiliser le déclencheur **Sommeil** → **Au réveil**.
+
+Pour vérifier : lancer l'automatisation à la main pendant la plage horaire, ou mettre une alarme une minute plus tard. La carte affiche l'heure reçue et, si rien ne s'est allumé, la raison.
+
+## Fonctionnement
+
+- **Intensité** : le curseur de la carte vaut pour toutes les lumières à intensité variable. Les autres s'allument simplement. Une lumière déjà allumée garde son réglage.
+- **Plage horaire** : un réveil compte de 5 h à 11 h par défaut. Les deux heures se changent dans les réglages ; en dehors, rien ne s'allume.
+- **Le premier réveil allume tout** : ensuite, plus rien ne change jusqu'au lendemain (à minuit), même si les lumières ont été éteintes entre-temps.
+- **Déjà jour** : rien ne s'allume après le lever du soleil. En été, c'est souvent le cas.
+- **Absence** : d'après l'entité personne. Si sa présence est inconnue, elle est considérée comme présente.
+
+## Entités et actions
+
+| Nom | Contenu |
+|---|---|
+| `sensor.reveil_etat` | `pret`, `allume` ou `pause` |
+| `number.reveil_intensite` | Intensité au réveil, de 5 à 100 % |
+| `switch.reveil_actif` | Éteint : les réveils n'allument rien |
+| `button.reveil_essayer` | Allume tout de suite les lumières choisies |
+| action `reveil.wake` | Le réveil de `person` sonne |
+| action `reveil.test` | Allume tout de suite les lumières choisies |
+
+L'événement `reveil_evenement` part à chaque réveil (`person`, `result` : `allume`, `deja`, `jour`, `absent`, `pause` ou `heure`).
+
+## Publier une nouvelle version
+
+1. Changer le numéro dans `manifest.json`, `const.py` et `reveil-card.js`, puis compléter `CHANGELOG.md`.
+2. Pousser sur `main`. Si les tests passent, la version est publiée toute seule et HACS la propose.
+
+## Licence
+
+MIT
