@@ -1,5 +1,9 @@
 # Versions
 
+## 1.3.1
+
+- Le dépôt GitHub s'appelle maintenant `ha-lumieres-au-reveil` ; liens mis à jour.
+
 ## 1.3.0
 
 - L'intégration s'appelle maintenant « Lumières au réveil ». Les noms techniques ne changent pas (`reveil.wake`, `custom:reveil-card`, entités) : rien à refaire sur les iPhone ni sur le tableau de bord.

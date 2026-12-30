@@ -6,9 +6,9 @@ Intégration avec carte incluse : quand le réveil d'un iPhone sonne, les lumiè
 
 ## Installation avec HACS
 
-[![Ouvrir dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Zeyik77&repository=ha-reveil&category=integration)
+[![Ouvrir dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Zeyik77&repository=ha-lumieres-au-reveil&category=integration)
 
-1. Toucher le bouton, ou dans HACS : menu ⋮ → Dépôts personnalisés, coller `https://github.com/Zeyik77/ha-reveil`, type **Intégration**.
+1. Toucher le bouton, ou dans HACS : menu ⋮ → Dépôts personnalisés, coller `https://github.com/Zeyik77/ha-lumieres-au-reveil`, type **Intégration**.
 2. Télécharger **Lumières au réveil**, puis redémarrer Home Assistant.
 3. Paramètres → Appareils et services → Ajouter une intégration → **Lumières au réveil**, puis valider. Il n'y a rien à remplir.
 4. Sur un tableau de bord : Ajouter une carte → **Lumières au réveil**. Recharger la page si elle n'apparaît pas.

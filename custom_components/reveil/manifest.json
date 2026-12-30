@@ -12,11 +12,11 @@
   "dependencies": [
     "http"
   ],
-  "documentation": "https://github.com/Zeyik77/ha-reveil",
+  "documentation": "https://github.com/Zeyik77/ha-lumieres-au-reveil",
   "integration_type": "service",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/Zeyik77/ha-reveil/issues",
+  "issue_tracker": "https://github.com/Zeyik77/ha-lumieres-au-reveil/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "1.3.0"
+  "version": "1.3.1"
 }
