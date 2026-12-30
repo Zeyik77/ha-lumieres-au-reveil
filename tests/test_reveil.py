@@ -8,6 +8,7 @@ import pytest
 import voluptuous as vol
 import yaml
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry, async_capture_events, async_fire_time_changed,
 )
@@ -109,24 +110,55 @@ async def test_ring_turns_everything_on(ha, freezer):
     await ha.services.async_call("light", "turn_off", {"entity_id": [LAMP]}, blocking=True)
     await call(ha, "wake", B)
     assert LAMP not in on(ha) and person(ha, 1)["result"] == "deja"
+    # Tout est éteint à la main : la carte le voit et un nouveau réveil rallume.
+    await ha.services.async_call("light", "turn_off", {"entity_id": [STRIP]}, blocking=True)
+    assert ha.states.get(S).state == "allume"  # la prise est encore allumée
+    ha.states.async_set(PLUG, "off", {"friendly_name": "Prise"})
+    await ha.async_block_till_done()
+    assert ha.states.get(S).state == "pret"
+    await call(ha, "wake", A)
+    assert len(on(ha)) == 3 and ha.states.get(S).state == "allume"
     await at(ha, freezer, 30, 11)
     assert ha.states.get(S).state == "pret"
+    await ha.services.async_call("light", "turn_off", {"entity_id": [LAMP]}, blocking=True)
     await at(ha, freezer, 31, 6, 45)
     await call(ha, "wake", A)
-    assert LAMP in on(ha) and [e.data["result"] for e in events] == ["allume", "deja", "allume"]
+    assert LAMP in on(ha) and [e.data["result"] for e in events] == ["allume", "deja", "allume", "allume"]
 
 
-async def test_brightness_kept(ha, freezer):
+async def test_level_per_light(ha, freezer):
     e = await setup(ha)
-    ha.config_entries.async_get_entry(e.entry_id).runtime_data.set_brightness(35)
+    assert [x["level"] for x in attr(ha, "lights")] == [80, 80, None]
+    await call(ha, "configure", levels={LAMP: 35})
+    await call(ha, "configure", levels={STRIP: 100})
+    assert [x["level"] for x in attr(ha, "lights")] == [35, 100, None]
     await ha.config_entries.async_reload(e.entry_id)
     await ha.async_block_till_done()
-    assert ha.states.get("number.reveil_intensite").state == "35"
-    await ha.services.async_call("number", "set_value", {"entity_id": "number.reveil_intensite", "value": 40}, blocking=True)
-    await at(ha, freezer, 30, 6, 45)
     mock_lights(ha)
+    await at(ha, freezer, 30, 6, 45)
     await call(ha, "wake", A)
-    assert pct(ha, LAMP) == 40 and attr(ha, "brightness") == 40
+    assert (pct(ha, LAMP), pct(ha, STRIP)) == (35, 100) and PLUG in on(ha)
+    with pytest.raises(vol.Invalid):
+        await call(ha, "configure", levels={LAMP: 0})
+
+
+async def test_upgrade_from_1_1(ha, hass_storage, freezer):
+    """La luminosité commune est reprise, et son entité disparaît."""
+    e = MockConfigEntry(domain=D, title="Réveil", options=OPTIONS)
+    e.add_to_hass(ha)
+    hass_storage[f"{D}.{e.entry_id}"] = {"version": 1, "key": f"{D}.{e.entry_id}", "data": {
+        "active": True, "brightness": 45, "done_on": None, "seen": {}}}
+    er.async_get(ha).async_get_or_create("number", D, f"{e.entry_id}_brightness", config_entry=e)
+    assert await ha.config_entries.async_setup(e.entry_id)
+    await ha.async_block_till_done()
+    assert [x["level"] for x in attr(ha, "lights")] == [45, 45, None]
+    assert er.async_get(ha).async_get_entity_id("number", D, f"{e.entry_id}_brightness") is None
+
+
+async def test_mqtt_account_ignored(ha):
+    ha.states.async_set("person.compte", "unknown", {"friendly_name": "Thomas MQTT"})
+    await setup(ha, persons=[A, "person.compte", "person.thomas_mqtt"])
+    assert [p["id"] for p in attr(ha, "people")] == [A]
 
 
 async def test_light_already_on_is_kept(ha, freezer):
@@ -209,6 +241,7 @@ async def test_try(ha, freezer):
 
 
 async def test_install_then_configure(ha, freezer):
+    ha.states.async_set("person.mqtt", "unknown")
     flow = await ha.config_entries.flow.async_init(D, context={"source": "user"})
     done = await ha.config_entries.flow.async_configure(flow["flow_id"], {})
     await ha.async_block_till_done()

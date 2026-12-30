@@ -7,12 +7,12 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 
 from .const import (
-    CONF_DAYLIGHT, CONF_END, CONF_LIGHTS, CONF_PERSONS, CONF_PRESENCE, CONF_START, DOMAIN, PLATFORMS,
+    CONF_DAYLIGHT, CONF_END, CONF_LEVELS, CONF_LIGHTS, CONF_PERSONS, CONF_PRESENCE, CONF_START, DOMAIN, PLATFORMS,
 )
 from .frontend import async_remove_card, async_setup_card
 from .manager import WakeManager
@@ -43,6 +43,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.services.async_register(DOMAIN, "wake", wake, vol.Schema({vol.Required("person"): cv.entity_id}))
     hass.services.async_register(DOMAIN, "configure", configure, vol.Schema({
         vol.Optional(CONF_LIGHTS): cv.entities_domain(["light", "switch"]),
+        vol.Optional(CONF_LEVELS): {cv.entity_id: vol.All(vol.Coerce(int), vol.Range(min=1, max=100))},
         vol.Optional(CONF_PERSONS): cv.entities_domain("person"),
         vol.Optional(CONF_START): cv.time,
         vol.Optional(CONF_END): cv.time,
@@ -57,6 +58,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: WakeConfigEntry) -> bool
     manager = WakeManager(hass, entry)
     await manager.async_load()
     entry.runtime_data = manager
+    registry = er.async_get(hass)
+    if old := registry.async_get_entity_id("number", DOMAIN, f"{entry.entry_id}_brightness"):
+        registry.async_remove(old)  # réglage unique des versions 1.0 et 1.1
     await async_setup_card(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     manager.async_start()

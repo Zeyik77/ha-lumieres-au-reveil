@@ -30,11 +30,6 @@
       "test": {
         "name": "Essayer"
       }
-    },
-    "number": {
-      "brightness": {
-        "name": "Intensité"
-      }
     }
   },
   "services": {
@@ -50,7 +45,7 @@
     },
     "test": {
       "name": "Essayer",
-      "description": "Allume tout de suite les lumières choisies, à l'intensité réglée."
+      "description": "Allume tout de suite les lumières choisies, à la luminosité réglée."
     },
     "configure": {
       "name": "Régler",
@@ -79,6 +74,10 @@
         "skip_away": {
           "name": "Ne pas allumer si la personne est absente",
           "description": "Ne pas allumer si la personne est absente."
+        },
+        "levels": {
+          "name": "Luminosité par lumière",
+          "description": "Pourcentage pour chaque lumière. Celles qui ne sont pas citées ne changent pas."
         }
       }
     }

@@ -21,11 +21,6 @@
       "test": {
         "default": "mdi:lightbulb-on-outline"
       }
-    },
-    "number": {
-      "brightness": {
-        "default": "mdi:brightness-6"
-      }
     }
   },
   "services": {

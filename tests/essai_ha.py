@@ -20,7 +20,7 @@ DOMAIN = "reveil"
 PORT = 8130
 LIGHTS = ["switch.lampe"]
 ACTIONS = [
-    ("configure", {"lights": LIGHTS, "start": "05:30", "end": "10:00"}),
+    ("configure", {"lights": LIGHTS, "start": "05:30", "end": "10:00", "levels": {"light.essai": 40}}),
     ("wake", {"person": "person.essai"}),
     ("test", {}),
 ]

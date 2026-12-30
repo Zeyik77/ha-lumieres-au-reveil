@@ -36,7 +36,6 @@ class StageSensor(WakeEntity, SensorEntity):
             "integration": DOMAIN,
             "people": m.people(),
             "lights": m.lights(),
-            "brightness": m.brightness,
             "start": m.option(CONF_START)[:5],
             "end": m.option(CONF_END)[:5],
             "skip_daylight": m.option(CONF_DAYLIGHT),

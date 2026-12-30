@@ -14,6 +14,10 @@ configure:
             - light
             - switch
           multiple: true
+    levels:
+      example: '{"light.chevet": 40}'
+      selector:
+        object:
     persons:
       selector:
         entity:

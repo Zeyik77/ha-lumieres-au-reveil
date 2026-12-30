@@ -17,9 +17,15 @@ from homeassistant.helpers.sun import is_up
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    BRIGHTNESS, CONF_DAYLIGHT, CONF_END, CONF_LIGHTS, CONF_PERSONS, CONF_PRESENCE, CONF_START, DEFAULTS, DOMAIN,
+    BRIGHTNESS, CONF_DAYLIGHT, CONF_END, CONF_LEVELS, CONF_LIGHTS, CONF_PERSONS, CONF_PRESENCE, CONF_START, DEFAULTS, DOMAIN,
     EVENT,
 )
+
+
+def is_real_person(hass: HomeAssistant, entity_id: str) -> bool:
+    """Écarte les comptes techniques : Home Assistant crée une personne pour l'utilisateur du courtier MQTT."""
+    state = hass.states.get(entity_id)
+    return "mqtt" not in f"{entity_id} {state.name if state else ''}".lower()
 
 
 class WakeManager:
@@ -30,8 +36,8 @@ class WakeManager:
         self.entry = entry
         self.store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
         self.active = True
-        self.brightness = BRIGHTNESS
-        self.done_on: str | None = None  # jour du dernier allumage : le second réveil ne change rien
+        self.brightness = BRIGHTNESS  # valeur commune des versions 1.0 et 1.1, pour les lumières pas encore réglées
+        self.done_on: str | None = None  # jour du dernier allumage par un réveil
         self.seen: dict[str, dict[str, str]] = {}  # personne -> dernière sonnerie reçue et son résultat
         self._listeners: list[Callable[[], None]] = []
         self._unsubs: list[CALLBACK_TYPE] = []
@@ -88,7 +94,7 @@ class WakeManager:
 
     @property
     def persons(self) -> list[str]:
-        return self.option(CONF_PERSONS)
+        return [p for p in self.option(CONF_PERSONS) if is_real_person(self.hass, p)]
 
     @staticmethod
     def _today() -> str:
@@ -98,7 +104,7 @@ class WakeManager:
     def stage(self) -> str:
         if not self.active:
             return "pause"
-        return "allume" if self.done_on == self._today() and self._in_range() else "pret"
+        return "allume" if self._still_lit() and self._in_range() else "pret"
 
     def _in_range(self) -> bool:
         """Dans la plage choisie ; elle peut passer minuit (22 h à 6 h)."""
@@ -126,7 +132,11 @@ class WakeManager:
         return [{
             "id": e, "name": self.name(e), "on": bool(s and s.state == STATE_ON),
             "silent": not s or s.state == STATE_UNAVAILABLE,
+            "level": self.level(e) if self._dimmable(e) else None,
         } for e, s in states]
+
+    def level(self, entity_id: str) -> int:
+        return self.option(CONF_LEVELS).get(entity_id, self.brightness)
 
     # --- commandes ----------------------------------------------------------------------------------------------
 
@@ -134,6 +144,8 @@ class WakeManager:
     def configure(self, changes: dict[str, Any]) -> None:
         """Réglages faits sur la carte, appliqués sans recharger l'intégration."""
         changes = {k: v.isoformat() if isinstance(v, time) else v for k, v in changes.items()}
+        if CONF_LEVELS in changes:
+            changes[CONF_LEVELS] = {**self.option(CONF_LEVELS), **changes[CONF_LEVELS]}
         options = {**DEFAULTS, **self.entry.options, **changes}
         if dt_util.parse_time(options[CONF_START]) == dt_util.parse_time(options[CONF_END]):
             raise ServiceValidationError("Choisis deux heures différentes")
@@ -145,11 +157,6 @@ class WakeManager:
     @callback
     def set_active(self, active: bool) -> None:
         self.active = active
-        self._changed()
-
-    @callback
-    def set_brightness(self, value: float) -> None:
-        self.brightness = int(value)
         self._changed()
 
     async def async_wake(self, person: str) -> None:
@@ -173,13 +180,17 @@ class WakeManager:
             return "pause"
         if not self._in_range():
             return "heure"
-        if self.done_on == self._today():
+        if self._still_lit():
             return "deja"
         if not self.option(CONF_LIGHTS):
             return "vide"
         if self._away(person):
             return "absent"
         return "jour" if self.option(CONF_DAYLIGHT) and is_up(self.hass) else "allume"
+
+    def _still_lit(self) -> bool:
+        """Un réveil a allumé les lumières aujourd'hui, et elles n'ont pas toutes été éteintes depuis."""
+        return self.done_on == self._today() and any(self._is_on(e) for e in self.option(CONF_LIGHTS))
 
     def _lit_today(self, person: str) -> bool:
         seen = self.seen.get(person)
@@ -204,8 +215,9 @@ class WakeManager:
     async def _turn_on(self, entities: list[str]) -> None:
         dimmable = [e for e in entities if self._dimmable(e)]
         plain = [e for e in entities if e not in dimmable]
+        levels = sorted({self.level(e) for e in dimmable})
         for domain, ids, data in (
-            ("light", dimmable, {ATTR_BRIGHTNESS_PCT: self.brightness}),
+            *(("light", [e for e in dimmable if self.level(e) == n], {ATTR_BRIGHTNESS_PCT: n}) for n in levels),
             ("light", [e for e in plain if e.startswith("light.")], {}),
             ("switch", [e for e in plain if e.startswith("switch.")], {}),
         ):

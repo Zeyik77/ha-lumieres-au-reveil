@@ -1,8 +1,8 @@
 # Réveil pour Home Assistant
 
-Intégration avec carte incluse : quand le réveil d'un iPhone sonne, les lumières choisies s'allument à l'intensité voulue.
+Intégration avec carte incluse : quand le réveil d'un iPhone sonne, les lumières choisies s'allument, chacune à sa luminosité.
 
-![Prêt, lumières allumées et réglage des iPhone](images/apercu.png)
+![Prêt, lumières allumées et réglages](images/apercu.png)
 
 ## Installation avec HACS
 
@@ -28,7 +28,7 @@ C'est l'app **Raccourcis** qui prévient Home Assistant. Il faut l'application H
 1. Raccourcis → Automatisation → **+** → **Alarme**.
 2. Cocher **Sonne** (et décocher « Est arrêtée »), choisir **N'importe laquelle** ou une alarme précise, puis **Exécuter immédiatement**. Si « Sonne » n'est pas proposé, cocher **Est arrêtée** et **Est reportée**.
 3. Ajouter l'action Home Assistant **Perform action** et choisir `reveil.wake`.
-4. Coller dans **Action data** le texte donné par l'onglet **iPhone** de la carte :
+4. Coller dans **Action data** le texte donné à la fin des réglages de la carte :
 
 ```json
 {"person":"person.thomas"}
@@ -41,9 +41,10 @@ Pour vérifier : lancer l'automatisation à la main pendant la plage horaire, ou
 ## Fonctionnement
 
 - **Réglages** : ils sont tous sur la carte. Toute personne qui a accès au tableau de bord peut donc les changer.
-- **Intensité** : le curseur de la carte vaut pour toutes les lumières à intensité variable. Les autres s'allument simplement. Une lumière déjà allumée garde son réglage.
+- **Luminosité** : elle se règle pour chaque lumière, en dépliant la liste des lumières sur la carte (80 % au départ). Celles sans variation s'allument simplement. Une lumière déjà allumée garde son réglage.
+- **Personnes** : celles dont le nom contient « MQTT » sont ignorées, ce sont des comptes techniques.
 - **Plage horaire** : un réveil compte de 5 h à 11 h par défaut. Les deux heures se changent derrière la roue crantée ; en dehors, rien ne s'allume.
-- **Le premier réveil allume tout** : ensuite, plus rien ne change jusqu'au lendemain (à minuit), même si les lumières ont été éteintes entre-temps.
+- **Le premier réveil allume tout** : tant qu'une de ces lumières reste allumée, le second réveil ne change rien. Si elles ont toutes été éteintes entre-temps, il les rallume.
 - **Déjà jour** : rien ne s'allume après le lever du soleil. En été, c'est souvent le cas.
 - **Absence** : d'après l'entité personne. Si sa présence est inconnue, elle est considérée comme présente.
 
@@ -52,11 +53,10 @@ Pour vérifier : lancer l'automatisation à la main pendant la plage horaire, ou
 | Nom | Contenu |
 |---|---|
 | `sensor.reveil_etat` | `pret`, `allume` ou `pause` |
-| `number.reveil_intensite` | Intensité au réveil, de 5 à 100 % |
 | `switch.reveil_actif` | Éteint : les réveils n'allument rien |
 | `button.reveil_essayer` | Allume tout de suite les lumières choisies |
 | action `reveil.wake` | Le réveil de `person` sonne |
-| action `reveil.configure` | Change un ou plusieurs réglages : `lights`, `persons`, `start`, `end`, `skip_daylight`, `skip_away` |
+| action `reveil.configure` | Change un ou plusieurs réglages : `lights`, `levels`, `persons`, `start`, `end`, `skip_daylight`, `skip_away` |
 | action `reveil.test` | Allume tout de suite les lumières choisies |
 
 L'événement `reveil_evenement` part à chaque réveil (`person`, `result` : `allume`, `deja`, `jour`, `absent`, `pause`, `vide` ou `heure`).

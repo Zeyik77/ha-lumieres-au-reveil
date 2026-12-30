@@ -1,5 +1,12 @@
 # Versions
 
+## 1.2.0
+
+- Une luminosité par lumière, dans la liste dépliante des lumières. Elle remplace le curseur commun et `number.reveil_intensite`, dont la valeur est reprise au départ.
+- Le contenu de l'onglet iPhone passe à la fin des réglages.
+- Les comptes techniques MQTT ne sont plus proposés parmi les personnes.
+- Correction : après une extinction à la main, un nouveau réveil rallume les lumières le jour même, et la carte n'affiche plus « Lumières allumées ».
+
 ## 1.1.0
 
 - Tous les réglages se font sur la carte, derrière la roue crantée : lumières, personnes, plage horaire et conditions.
