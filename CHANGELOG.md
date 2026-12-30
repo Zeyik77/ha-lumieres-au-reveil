@@ -1,5 +1,10 @@
 # Versions
 
+## 1.4.0
+
+- Carte allégée : « Essayer » et la mise en pause passent en haut des réglages. En pause, un bouton « Reprendre » apparaît sur la carte.
+- Lumières sur une seule ligne chacune, avec un curseur fin.
+
 ## 1.3.1
 
 - Le dépôt GitHub s'appelle maintenant `ha-lumieres-au-reveil` ; liens mis à jour.
