@@ -1,5 +1,5 @@
 /* Carte Lumières au réveil, servie par l'intégration reveil. */
-const VERSION = "1.4.1";
+const VERSION = "1.0.0";
 const DOMAIN = "reveil";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const de = (name) => (/^[aeiouyhàâéèêëîïôöùûü]/i.test(name) ? `d'${name}` : `de ${name}`);

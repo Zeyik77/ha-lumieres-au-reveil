@@ -142,7 +142,7 @@ async def test_level_per_light(ha, freezer):
         await call(ha, "configure", levels={LAMP: 0})
 
 
-async def test_upgrade_from_1_1(ha, hass_storage, freezer):
+async def test_upgrade_from_trial(ha, hass_storage, freezer):
     """La luminosité commune est reprise, et son entité disparaît."""
     e = MockConfigEntry(domain=D, title="Réveil", options=OPTIONS)
     e.add_to_hass(ha)

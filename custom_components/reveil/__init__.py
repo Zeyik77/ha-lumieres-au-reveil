@@ -59,11 +59,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: WakeConfigEntry) -> bool
     manager = WakeManager(hass, entry)
     await manager.async_load()
     entry.runtime_data = manager
-    if entry.title == "Réveil":  # nom des versions 1.0 à 1.2
+    if entry.title == "Réveil":  # nom des versions d’essai
         hass.config_entries.async_update_entry(entry, title=NAME)
     registry = er.async_get(hass)
     if old := registry.async_get_entity_id("number", DOMAIN, f"{entry.entry_id}_brightness"):
-        registry.async_remove(old)  # réglage unique des versions 1.0 et 1.1
+        registry.async_remove(old)  # réglage unique des versions d’essai
     await async_setup_card(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     manager.async_start()

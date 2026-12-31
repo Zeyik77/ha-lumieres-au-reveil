@@ -36,7 +36,7 @@ class WakeManager:
         self.entry = entry
         self.store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
         self.active = True
-        self.brightness = BRIGHTNESS  # valeur commune des versions 1.0 et 1.1, pour les lumières pas encore réglées
+        self.brightness = BRIGHTNESS  # valeur commune des versions d’essai, pour les lumières pas encore réglées
         self.done_on: str | None = None  # jour du dernier allumage par un réveil
         self.seen: dict[str, dict[str, str]] = {}  # personne -> dernière sonnerie reçue et son résultat
         self._listeners: list[Callable[[], None]] = []
