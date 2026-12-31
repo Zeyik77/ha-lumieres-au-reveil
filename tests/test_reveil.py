@@ -30,7 +30,7 @@ def _custom(enable_custom_integrations):
 
 @pytest.fixture
 async def ha(hass, freezer):
-    """Mardi 29 décembre 2026, 22 h, à Forges : le soleil se lève vers 8 h 40."""
+    """Mardi 29 décembre 2026, 22h, à Forges : le soleil se lève vers 8h40."""
     await hass.config.async_set_time_zone("Europe/Paris")
     hass.config.latitude, hass.config.longitude = 48.4, 2.95
     freezer.move_to(datetime(2026, 12, 29, 22, 0, tzinfo=TZ))

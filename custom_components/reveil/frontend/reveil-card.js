@@ -1,5 +1,5 @@
 /* Carte Lumières au réveil, servie par l'intégration reveil. */
-const VERSION = "1.4.0";
+const VERSION = "1.4.1";
 const DOMAIN = "reveil";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const de = (name) => (/^[aeiouyhàâéèêëîïôöùûü]/i.test(name) ? `d'${name}` : `de ${name}`);
@@ -7,8 +7,8 @@ const de = (name) => (/^[aeiouyhàâéèêëîïôöùûü]/i.test(name) ? `d'${
 // Bleu prêt, jaune allumé, gris en pause.
 const TINTS = { pret: "#3f7fe0", allume: "#f2b632", pause: "#78909c" };
 
-const clock = (iso) => { const d = new Date(iso); return `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`; };
-const hour = (raw) => raw.replace(/^0/, "").replace(":", " h ").replace(/ 00$/, "");
+const clock = (iso) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const hour = (raw) => raw.slice(0, 5);
 const day = (iso) => {
   const d = new Date(iso); const t = new Date();
   const n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);

@@ -107,7 +107,7 @@ class WakeManager:
         return "allume" if self._still_lit() and self._in_range() else "pret"
 
     def _in_range(self) -> bool:
-        """Dans la plage choisie ; elle peut passer minuit (22 h à 6 h)."""
+        """Dans la plage choisie ; elle peut passer minuit (22h à 6h)."""
         start, end = (dt_util.parse_time(self.option(k)) for k in (CONF_START, CONF_END))
         now = dt_util.now().time()
         return start <= now < end if start < end else now >= start or now < end

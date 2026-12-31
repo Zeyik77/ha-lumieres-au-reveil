@@ -4,7 +4,7 @@ from homeassistant.const import Platform
 
 DOMAIN = "reveil"  # gardé malgré le changement de nom : les automatisations des iPhone appellent reveil.wake
 NAME = "Lumières au réveil"
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 PLATFORMS = [Platform.BUTTON, Platform.SENSOR, Platform.SWITCH]
 
 CARD_FILE = "reveil-card.js"

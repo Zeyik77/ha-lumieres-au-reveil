@@ -43,7 +43,7 @@ Pour vérifier : lancer l'automatisation à la main pendant la plage horaire, ou
 - **Réglages** : ils sont tous sur la carte. Toute personne qui a accès au tableau de bord peut donc les changer.
 - **Luminosité** : elle se règle pour chaque lumière, en dépliant la liste des lumières sur la carte (80 % au départ). Celles sans variation s'allument simplement. Une lumière déjà allumée garde son réglage.
 - **Personnes** : celles dont le nom contient « MQTT » sont ignorées, ce sont des comptes techniques.
-- **Plage horaire** : un réveil compte de 5 h à 11 h par défaut. Les deux heures se changent derrière la roue crantée ; en dehors, rien ne s'allume.
+- **Plage horaire** : un réveil compte de 05:00 à 11:00 par défaut. Les deux heures se changent derrière la roue crantée ; en dehors, rien ne s'allume.
 - **Le premier réveil allume tout** : tant qu'une de ces lumières reste allumée, le second réveil ne change rien. Si elles ont toutes été éteintes entre-temps, il les rallume.
 - **Déjà jour** : rien ne s'allume après le lever du soleil. En été, c'est souvent le cas.
 - **Absence** : d'après l'entité personne. Si sa présence est inconnue, elle est considérée comme présente.

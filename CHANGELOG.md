@@ -1,5 +1,9 @@
 # Versions
 
+## 1.4.1
+
+- Heures au format « 07:30 ».
+
 ## 1.4.0
 
 - Carte allégée : « Essayer » et la mise en pause passent en haut des réglages. En pause, un bouton « Reprendre » apparaît sur la carte.
